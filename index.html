@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kavak Health: Çift Randevu Dosyası</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--desk:#143c33;--desk2:#0d2b24;--paper:#fcfdfb;--wash:#edf2ee;--ink:#13211d;--mute:#4d5e58;--line:#c9d4cd;--kraft:#dcc28c;--kraft2:#c5a666;--red:#b3261e;--redz:#fbeae8;--ok:#1d6b43;--okz:#e5f3ea;--mid:#875600;--midz:#fdf2da}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--desk);color:var(--ink);font:17px/1.6 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{line-height:1.08;margin:0 0 .5em;font-weight:800;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,50px);font-stretch:88%;letter-spacing:-.01em}
+h2{font-size:clamp(24px,3vw,34px);font-stretch:90%}
+h3{font-size:18px}
+p{margin:.4em 0 .9em}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #2f7be0;outline-offset:2px}
+#stage:focus{outline:none}
+/* üst çubuk */
+.bar0{position:sticky;top:0;z-index:5;background:var(--desk2);color:#fff;padding:10px max(4vw,16px);display:flex;gap:10px 22px;align-items:center;flex-wrap:wrap}
+.bar0>b{font-size:18px;font-weight:800;font-stretch:88%}
+.seals{display:flex;gap:6px;margin:0 auto 0 0;padding:0;list-style:none}
+.seals li{width:28px;height:28px;border-radius:50%;border:2px solid #6d8f84;color:#b9cfc7;display:grid;place-items:center;font-size:13px;font-weight:700}
+.seals li.now{border-color:var(--kraft);color:var(--kraft)}
+.seals li.g2{background:#3d9a68;border-color:#3d9a68;color:#fff}.seals li.g1{background:#e2a93b;border-color:#e2a93b;color:#241800}.seals li.g0{background:#cf4238;border-color:#cf4238;color:#fff}
+.lang{display:flex;border:1px solid #8fb0a5;border-radius:6px;overflow:hidden}
+.lang button{background:transparent;color:#fff;border:0;padding:5px 12px;min-height:36px;font-weight:700}
+.lang button.on{background:#fff;color:var(--desk2)}
+/* masa */
+.wrap{max-width:1180px;margin:0 auto;padding:34px max(4vw,16px);display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:34px;align-items:start}
+.wrap.wide{grid-template-columns:minmax(0,1fr)}.wrap.wide .side{display:none}
+@media(max-width:960px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.tab{display:inline-block;background:var(--kraft);color:#2c2108;font-weight:700;font-size:15px;padding:9px 20px 8px;border-radius:9px 9px 0 0;margin-left:18px;max-width:calc(100% - 36px);line-height:1.3;vertical-align:bottom}
+.sheet{background:var(--paper);border-top:7px solid var(--kraft);border-radius:3px;padding:clamp(20px,3.4vw,40px);box-shadow:0 2px 0 #d6ded9,5px 7px 0 -1px #e3e9e5,6px 9px 0 -1px #b9c6bf,0 22px 40px #061a1580}
+/* konuşma */
+.say{display:grid;grid-template-columns:118px minmax(0,1fr);gap:20px;align-items:end;margin:0 0 22px}
+.say svg{width:118px;height:auto;display:block;border-radius:4px}
+.say .tx{background:var(--wash);border-radius:4px;padding:16px 20px;align-self:stretch;font-size:18px}
+.say .n{font-size:15px;font-weight:700;color:var(--desk)}
+.say p{margin:.3em 0 0}
+@media(max-width:560px){.say{grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:start}.say svg{width:76px}.say .tx{padding:12px 14px;font-size:17px}}
+/* kanıt */
+.evs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;margin:18px 0}
+.ev{position:relative;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:2px;padding:16px 16px 14px;min-height:104px;box-shadow:0 3px 8px #0d2b2426;display:flex;flex-direction:column;gap:4px;transition:transform .15s}
+.ev:hover{transform:translateY(-3px)}
+.ev .no{font-weight:900;font-size:22px;font-stretch:80%;color:var(--red);line-height:1}
+.ev .ti{font-weight:650;line-height:1.3}
+.ev .st{margin-top:auto;font-size:14px;color:var(--mute)}
+.ev.done .no{color:var(--ok)}.ev.done .st{color:var(--ok);font-weight:650}
+.lock{background:var(--midz);color:#5c3b00;padding:12px 16px;border-radius:4px;font-weight:600;margin:16px 0}
+/* karar */
+.q{font-size:23px;font-weight:800;font-stretch:92%;line-height:1.25;margin:26px 0 14px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:14px;text-align:left;background:#fff;color:var(--ink);border:2px solid var(--line);border-radius:5px;padding:15px 16px;min-height:44px}
+.opt .k{flex:none;width:30px;height:30px;border-radius:3px;background:var(--wash);display:grid;place-items:center;font-weight:800}
+.opt:hover:not([disabled]){border-color:var(--desk)}
+.opt[aria-pressed=true]{border-color:var(--desk);background:var(--wash)}.opt[aria-pressed=true] .k{background:var(--desk);color:#fff}
+.opt[disabled]{cursor:default}
+.locked .opt{opacity:.5}
+.opt.s2{border-color:var(--ok);background:var(--okz)}.opt.s1.pick{border-color:#c98a15;background:var(--midz)}.opt.s0.pick{border-color:var(--red);background:var(--redz)}
+.opt.dim{opacity:.62}
+.fb{position:relative;margin-top:26px;padding:22px 24px;border-radius:5px;scroll-margin-top:90px}
+.fb.r2{background:var(--okz);--c:var(--ok)}.fb.r1{background:var(--midz);--c:var(--mid)}.fb.r0{background:var(--redz);--c:var(--red)}
+.mark{display:inline-block;border:4px solid var(--c);color:var(--c);border-radius:6px;padding:5px 14px;font-size:24px;font-weight:900;font-stretch:78%;line-height:1.15;transform:rotate(-3deg);margin:0 0 14px}
+.ref,.mis{margin-top:10px;font-size:15.5px;background:#fff;border-radius:4px;padding:10px 14px}
+.go{background:var(--desk);color:#fff;border:0;border-radius:5px;padding:13px 26px;font-weight:700;min-height:48px;margin-top:22px}
+.go:hover:not([disabled]){background:#1d5549}
+.go[disabled]{background:#dfe6e2;color:#5b6b65;cursor:not-allowed}
+.go.alt{background:transparent;color:var(--desk);box-shadow:inset 0 0 0 2px var(--desk)}.go.alt:hover{background:var(--wash)}
+/* kural kitabı */
+.rules{list-style:none;padding:0;margin:20px 0}
+.rules li{padding:12px 0;border-top:1px solid var(--line)}
+.rules li:last-child{border-bottom:1px solid var(--line)}
+.key{font-size:20px;font-weight:750;line-height:1.35;margin:20px 0 10px;text-wrap:balance}
+.small{font-size:15px;color:var(--mute)}
+.tri{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:22px 28px;margin:22px 0}
+.tri div{border-top:3px solid var(--kraft2);padding-top:10px;font-size:16px}
+.tri b{display:block;font-size:18px;line-height:1.25;margin-bottom:4px}
+/* kapak */
+.cover{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+@media(max-width:820px){.cover{grid-template-columns:minmax(0,1fr)}}
+.photo{background:#fff;padding:12px 12px 14px;box-shadow:0 8px 24px #0d2b2440;transform:rotate(2deg);max-width:440px;margin:8px auto}
+.photo svg{display:block;width:100%;height:auto}
+.photo p{margin:10px 4px 0;font-size:15px;color:var(--mute)}
+/* yan */
+.side{display:grid;gap:26px;color:#eaf2ee}
+.side h3{margin:0 0 10px;font-size:17px}
+.side .small{color:#b9cfc7}
+.cf{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px}
+.cf button{background:var(--paper);border:0;border-radius:2px;min-height:52px;font-weight:900;font-size:18px;font-stretch:80%;color:var(--ink);box-shadow:0 3px 6px #061a1570}
+.cf button:hover{transform:translateY(-2px)}
+.gl{display:grid;gap:8px;list-style:none;margin:0;padding:0;font-size:15px;line-height:1.35}
+.gl li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;color:#b9cfc7}
+.gl li::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid #6d8f84;margin-top:4px}
+.gl li.g2,.gl li.g1,.gl li.g0{color:#fff}.gl li.g2::before{background:#3d9a68;border-color:#3d9a68}.gl li.g1::before{background:#e2a93b;border-color:#e2a93b}.gl li.g0::before{background:#cf4238;border-color:#cf4238}
+#restart{background:transparent;color:#fff;border:1px solid #8fb0a5;border-radius:5px;padding:9px 16px;justify-self:start;min-height:44px}
+/* test */
+.tq{border:0;border-top:1px solid var(--line);padding:22px 0 12px;margin:0}
+.tq legend{float:left;width:100%;font-weight:700;font-size:18px;line-height:1.4;padding:0;margin-bottom:8px}
+.tq legend+*{clear:both}
+.tq label{display:flex;gap:12px;padding:9px 10px;border-radius:4px;cursor:pointer;min-height:44px}
+.tq label:hover{background:var(--wash)}
+.tq input{width:19px;height:19px;margin-top:4px;flex:none;accent-color:var(--desk)}
+.ans{font-size:15.5px;margin:8px 0 10px;padding:12px 14px;border-radius:4px}
+.tq.ok .ans{background:var(--okz)}.tq.no .ans{background:var(--redz)}
+/* sonuç */
+.big{display:flex;gap:18px 44px;flex-wrap:wrap;margin:22px 0 30px}
+.big div{font-size:15px;color:var(--mute)}
+.big strong{display:block;font-size:clamp(38px,5vw,54px);font-weight:850;font-stretch:80%;color:var(--ink);line-height:1.05}
+.los{display:grid;gap:12px;margin:14px 0 30px}
+.lo{display:grid;grid-template-columns:minmax(0,1fr) 130px 76px;gap:14px;align-items:center;font-size:15.5px;line-height:1.4}
+.lo>span:last-child{white-space:nowrap}
+.lo i{height:12px;background:var(--wash);border-radius:2px;overflow:hidden}.lo i b{display:block;height:100%;background:var(--desk)}
+@media(max-width:560px){.lo{grid-template-columns:minmax(0,1fr) 76px}.lo i{grid-row:2;grid-column:1/-1}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15.5px;margin:8px 0}
+th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:650}
+td.c2{color:var(--ok);font-weight:700}td.c1{color:var(--mid);font-weight:700}td.c0{color:var(--red);font-weight:700}
+dialog{border:0;border-radius:3px;padding:0;max-width:min(720px,94vw);width:100%;background:var(--paper);color:var(--ink);border-top:7px solid var(--kraft);box-shadow:0 30px 80px #000a}
+dialog::backdrop{background:#061a15cc}
+.dh{padding:20px 24px 0;display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.dh h3{font-size:22px;font-stretch:90%;margin:0}
+.dh button{background:var(--wash);border:0;border-radius:4px;padding:8px 16px;min-height:44px;font-weight:700;flex:none}
+.db{padding:12px 24px 26px;max-height:72vh;overflow:auto}
+.meta{font-size:15px;color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
+.stamp{display:inline-block;border:2px solid var(--red);color:var(--red);font-weight:700;padding:1px 8px;border-radius:3px}
+textarea{width:100%;min-height:150px;font:15px/1.5 ui-monospace,Menlo,monospace;background:var(--wash);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:12px}
+.foot{max-width:1180px;margin:0 auto;padding:8px max(4vw,16px) 40px;font-size:14px;color:#b9cfc7}
+@media(prefers-reduced-motion:no-preference){
+.in{animation:in .28s ease-out}@keyframes in{from{transform:translateY(10px);opacity:.3}}
+.fresh .mark{animation:hit .32s cubic-bezier(.2,.9,.3,1.2)}@keyframes hit{from{transform:rotate(-9deg) scale(2.1);opacity:0}}}
+@media(max-width:600px){table{font-size:14.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:7em minmax(0,1fr);gap:8px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute)}.bar0{padding-block:8px}.seals{order:3;width:100%;justify-content:space-between;gap:2px}.bar0>b{margin-right:auto}}
+</style>
+</head>
+<body>
+<header class="bar0"><b>Kavak Health</b><ol class="seals" id="seals"></ol><div class="lang" role="group" aria-label="Language"><button type="button" id="l-en">EN</button><button type="button" id="l-tr">TR</button></div></header>
+<div class="wrap" id="wrap">
+<main id="stage" tabindex="-1"></main>
+<aside class="side"><section><h3 id="h-cf"></h3><div class="cf" id="cf"></div></section><section><h3 id="h-map"></h3><ul class="gl" id="map"></ul></section><button id="restart" type="button"></button></aside>
+</div>
+<p class="foot" id="foot"></p>
+<dialog id="dlg" aria-labelledby="dt"><div class="dh"><h3 id="dt"></h3><button type="button" id="dx"></button></div><div class="db" id="dbody"></div></dialog>
+<script>
+{
+const B=(en,tr)=>({en,tr});
+let lang='en';
+try{lang=localStorage.getItem('kavak-health-lang')||'en'}catch(e){}
+const L=x=>x==null?'':typeof x==='string'?x:(x[lang]??x.en);
+
+/* ---------- UI strings ---------- */
+const U={
+ prog:B('Progress','İlerleme'),map:B('Goals','Hedefler'),cf:B('Case file','Vaka dosyası'),restart:B('Start over','Baştan başla'),restart2:B('Click again to erase','Silmek için tekrar tıkla'),
+ maphelp:B('A goal turns green, amber or red when you make its decision.','Bir hedefin kararını verince hedef yeşil, sarı ya da kırmızı olur.'),
+ cfempty:B('Evidence you open appears here.','Açtığın kanıtlar burada görünür.'),
+ foot:B('Kavak Health, its people and documents are fictional. TMMi references: TMMi Framework v2.0 (TMMi Foundation), printed page numbers. SENG 440 learning material, scope units K1, K2 and K3.','Kavak Health, çalışanları ve belgeleri kurgusaldır. TMMi referansları: TMMi Framework v2.0 (TMMi Foundation), basılı sayfa numaraları. SENG 440 öğrenme materyali, K1, K2 ve K3 kapsam birimleri.'),
+ cont:B('Continue','Devam'),open:B('Open','Aç'),learn:B('Lesson','Ders'),dec:B('Decision','Karar'),of:B('of','/'),
+ rate:B('Rate the goal','Hedefi değerlendir'),act:B('Choose an action','Bir eylem seç'),
+ v2:B('Expert choice','Uzman seçimi'),v1:B('Partly right','Kısmen doğru'),v0:B('Not the best choice','En iyi seçim değil'),
+ next:B('What happens next:','Sonra ne oluyor:'),best:B('Expert choice:','Uzman seçimi:'),basis:B('TMMi v2.0 basis:','TMMi v2.0 dayanağı:'),mis:B('Common misconception:','Yaygın yanılgı:'),
+ tip:B('Open the evidence first: the next decision depends on it.','Önce kanıtı aç: sonraki karar ona bağlı.'),
+ pre:B('Pre-test','Ön test'),post:B('Post-test','Son test'),answer:B('Answer','Cevap'),score:B('Your score','Puanın'),
+ fill:B('Please answer all questions','Lütfen tüm soruları cevapla'),left:B('left','kaldı'),submit:B('Submit','Gönder'),
+ copy:B('Copy result','Sonucu kopyala'),copied:B('Copied.','Kopyalandı.'),sel:B('Select the text and copy it.','Metni seçip kopyala.'),again:B('Play again','Tekrar oyna')
+};
+
+/* ---------- People ---------- */
+const P={
+ deniz:{n:B('Deniz Arslan · CTO','Deniz Arslan · Teknoloji Direktörü (CTO)'),c:'#1240e0',i:'DA'},
+ murat:{n:B('Murat Kaya · Web Dev Lead','Murat Kaya · Web Geliştirme Lideri'),c:'#7a3cc4',i:'MK'},
+ selin:{n:B('Selin Avcı · Mobile Team Lead','Selin Avcı · Mobil Takım Lideri'),c:'#c0182e',i:'SA'},
+ okan:{n:B('Okan Demir · Senior Tester','Okan Demir · Kıdemli Test Uzmanı'),c:'#9a5b00',i:'OD'}
+};
+
+/* ---------- Goals ---------- */
+const GOALS0=[
+ {id:'TPS1',pa:'TPS',n:B('G1 Establish a Test Policy','G1 Test politikası oluştur')},
+ {id:'TPS2',pa:'TPS',n:B('G2 Establish a Test Strategy','G2 Test stratejisi oluştur')},
+ {id:'TPS3',pa:'TPS',n:B('G3 Establish Test Performance Indicators','G3 Test performans göstergeleri oluştur')},
+ {id:'IH1',pa:'IH',n:B('G1 Establish Governance','G1 Yönetişimi kur')},
+ {id:'IH2',pa:'IH',n:B('G2 Implement Infrastructure','G2 Altyapıyı uygula')},
+ {id:'IH3',pa:'IH',n:B('G3 Manage Configurations','G3 Konfigürasyonları yönet')},
+ {id:'TPL1',pa:'TPL',n:B('G1 Perform a Product Risk Assessment','G1 Ürün risk değerlendirmesi yap')},
+ {id:'TMC2',pa:'TMC',n:B('G2 Monitor Product Quality','G2 Ürün kalitesini izle')},
+ {id:'TEV1',pa:'TEV',n:B('G1 Develop Test Environment Requirements','G1 Test ortamı gereksinimlerini geliştir')},
+ {id:'TEV2',pa:'TEV',n:B('G2 Perform Test Environment Implementation','G2 Test ortamını uygula')},
+ {id:'TDE1',pa:'TDE',n:B('G1 Perform Test Analysis and Design','G1 Test analizi ve tasarımı yap')}
+];
+const GOALS=GOALS0.filter(g=>['TPS1','TPS2','IH1','IH3','TPL1','TMC2','TEV1','TEV2','TDE1'].includes(g.id));
+const PAN={TPS:B('2.1 Test Policy and Strategy · p. 27','2.1 Test Policy and Strategy (Test Politikası ve Stratejisi) · s. 27'),IH:B('2.6 Implementation and Habit · p. 66','2.6 Implementation and Habit (Uygulama ve Alışkanlık) · s. 66'),
+ TPL:B('2.2 Test Planning · p. 33','2.2 Test Planning (Test Planlama) · s. 33'),TMC:B('2.3 Test Monitoring and Control · p. 44','2.3 Test Monitoring and Control (Test İzleme ve Kontrol) · s. 44'),
+ TEV:B('2.5 Test Environment · p. 60','2.5 Test Environment (Test Ortamı) · s. 60'),TDE:B('2.4 Test Design and Execution · p. 52','2.4 Test Design and Execution (Test Tasarımı ve Koşumu) · s. 52')};
+
+/* ---------- Evidence ---------- */
+const EV={
+E1:{t:B('E1 · CTO email: "Never again"','E1 · CTO e-postası: "Bir daha asla"'),b:B(
+`<div class="meta">From: Deniz Arslan (CTO) · Monday 09:12</div>
+<p>Welcome. You start at a bad moment.</p>
+<p>On Saturday, release 4.2 let two patients book the same slot. <b>1,214 appointments were double-booked.</b> While we tested the fix, our test system sent <b>"TEST – please ignore" SMS to about 2,300 real patients.</b></p>
+<p>Our biggest customer asked: "What is your testing process?" I could not answer.</p>
+<p>The board wants <b>TMMi Level 2 in one year.</b> Your first job: the basics. Why do we test, how do we test, and how do we make it stick? – Deniz</p>`,
+`<div class="meta">Kimden: Deniz Arslan (CTO) · Pazartesi 09:12</div>
+<p>Hoş geldin. Kötü bir zamanda başlıyorsun.</p>
+<p>Cumartesi günü 4.2 sürümü iki hastanın aynı saate randevu almasına izin verdi. <b>1.214 randevu çift kaydedildi.</b> Düzeltmeyi test ederken test sistemimiz yaklaşık <b>2.300 gerçek hastaya "TEST – lütfen dikkate almayın" SMS'i gönderdi.</b></p>
+<p>En büyük müşterimiz sordu: "Test süreciniz nedir?" Cevap veremedim.</p>
+<p>Yönetim kurulu <b>bir yıl içinde TMMi Seviye 2</b> istiyor. İlk işin temeller: Neden test ediyoruz, nasıl test ediyoruz ve bunu nasıl kalıcı yaparız? – Deniz</p>`)},
+E2:{t:B('E2 · Wiki page: "Kavak Test Policy v1"','E2 · Wiki sayfası: "Kavak Test Politikası v1"'),b:B(
+`<div class="meta">Internal wiki · written 2 years ago by a tester who has left · views in the last 12 months: <b>4</b></div>
+<p><b>1. Definition.</b> Testing is finding bugs before customers do.</p>
+<p><b>2. Objectives.</b> Zero defects in production. Every feature is tested.</p>
+<p><b>3. Responsibilities.</b> Testers test. Developers fix.</p>
+<p><b>4. Process.</b> To be defined.</p>
+<p class="small">Approval: none. Comments: none. No other page links to it.</p>`,
+`<div class="meta">Şirket içi wiki · 2 yıl önce, artık şirkette olmayan bir test uzmanı yazmış · son 12 ayda görüntülenme: <b>4</b></div>
+<p><b>1. Tanım.</b> Test, hataları müşteriden önce bulmaktır.</p>
+<p><b>2. Amaçlar.</b> Canlı ortamda sıfır hata. Her özellik test edilir.</p>
+<p><b>3. Sorumluluklar.</b> Test uzmanları test eder. Geliştiriciler düzeltir.</p>
+<p><b>4. Süreç.</b> Daha sonra tanımlanacak.</p>
+<p class="small">Onay: yok. Yorum: yok. Başka hiçbir sayfa buna bağlantı vermiyor.</p>`)},
+E3:{t:B('E3 · Interview notes','E3 · Görüşme notları'),b:B(
+`<div class="meta">Your interviews on day 2 · 6 people</div><ul>
+<li><b>Murat (Web):</b> "A test policy? Never heard of it."</li>
+<li><b>Selin (Mobile):</b> "My team has its own way. Web does something else, I think."</li>
+<li><b>Okan (Senior Tester):</b> "I found the policy once. 'Zero defects'? Nobody believes that."</li>
+<li><b>Two junior testers:</b> "Nobody trained us. We copy what Okan does."</li></ul>`,
+`<div class="meta">2. gün yaptığın görüşmeler · 6 kişi</div><ul>
+<li><b>Murat (Web):</b> "Test politikası mı? Hiç duymadım."</li>
+<li><b>Selin (Mobil):</b> "Benim takımımın kendi yöntemi var. Web başka bir şey yapıyor sanırım."</li>
+<li><b>Okan (Kıdemli Test Uzmanı):</b> "Politikayı bir kez buldum. 'Sıfır hata' mı? Buna kimse inanmıyor."</li>
+<li><b>İki yeni test uzmanı:</b> "Bize kimse eğitim vermedi. Okan ne yapıyorsa onu kopyalıyoruz."</li></ul>`)},
+E4:{t:B('E4 · How the teams test today','E4 · Takımlar bugün nasıl test ediyor'),b:B(
+`<div class="meta">Your summary after a week of observation</div>
+<div class="scroll"><table class="stack"><thead><tr><th>Topic</th><th>Web team</th><th>Mobile team</th></tr></thead><tbody>
+<tr><td>Unit tests</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Booking API integration test</td><td>"Mobile does it"</td><td>"Web does it"</td></tr>
+<tr><td>Regression test</td><td>Okan's Excel list</td><td>Click through the app before release</td></tr>
+<tr><td>When is testing "done"?</td><td>Release day</td><td>When Okan says OK</td></tr></tbody></table></div>
+<p>The double-booking bug was in the booking API. <b>Nobody tested it.</b></p>`,
+`<div class="meta">Bir haftalık gözlemden sonraki özetin</div>
+<div class="scroll"><table class="stack"><thead><tr><th>Konu</th><th>Web takımı</th><th>Mobil takım</th></tr></thead><tbody>
+<tr><td>Birim testleri</td><td>Var</td><td>Var</td></tr>
+<tr><td>Randevu API'si entegrasyon testi</td><td>"Mobil yapıyor"</td><td>"Web yapıyor"</td></tr>
+<tr><td>Regresyon testi</td><td>Okan'ın Excel listesi</td><td>Sürümden önce uygulamada gezinmek</td></tr>
+<tr><td>Test ne zaman "bitti"?</td><td>Sürüm günü</td><td>Okan tamam deyince</td></tr></tbody></table></div>
+<p>Çift randevu hatası randevu API'sindeydi. <b>Onu kimse test etmedi.</b></p>`)},
+E5:{t:B('E5 · Chat message from the CTO','E5 · CTO\'dan sohbet mesajı'),b:B(
+`<div class="meta">Direct message · Deniz Arslan</div>
+<p>"The board asks one question: <b>are we getting better since the incident?</b> I need numbers every month."</p>
+<p>"Idea: let's count how many test cases each tester writes per month. Easy, no?"</p>`,
+`<div class="meta">Özel mesaj · Deniz Arslan</div>
+<p>"Yönetim kurulu tek bir şey soruyor: <b>olaydan beri daha iyiye gidiyor muyuz?</b> Her ay rakam lazım."</p>
+<p>"Bir fikir: her test uzmanının ayda kaç test senaryosu yazdığını sayalım. Kolay, değil mi?"</p>`)},
+E6:{t:B('E6 · Board meeting minutes','E6 · Yönetim kurulu toplantı tutanağı'),b:B(
+`<div class="meta">Board meeting · last Thursday · item 4</div>
+<p><b>Decision:</b> Kavak will reach TMMi Level 2 within 12 months.</p>
+<p><b>Owner:</b> –</p>
+<p><b>Budget:</b> none; "teams will do it alongside their normal work".</p>
+<p><b>Next review:</b> not planned.</p>`,
+`<div class="meta">Yönetim kurulu toplantısı · geçen perşembe · 4. madde</div>
+<p><b>Karar:</b> Kavak 12 ay içinde TMMi Seviye 2'ye ulaşacak.</p>
+<p><b>Sorumlu:</b> –</p>
+<p><b>Bütçe:</b> yok; "takımlar normal işlerinin yanında yapacak".</p>
+<p><b>Sonraki gözden geçirme:</b> planlanmadı.</p>`)},
+E7:{t:B('E7 · Training and tools record','E7 · Eğitim ve araç kaydı'),b:B(
+`<div class="meta">HR sheet, test team · exported on day 4</div>
+<div class="scroll"><table><tr><th>Person</th><th>Test training</th><th>Onboarding</th></tr>
+<tr><td>Okan</td><td>External course, 6 years ago</td><td>–</td></tr>
+<tr><td>Tester 2</td><td>None</td><td>"Shadow Okan"</td></tr>
+<tr><td>Tester 3</td><td>None</td><td>"Shadow Okan"</td></tr></table></div>
+<p>Note: a test management tool licence was bought 2 years ago. It is used by 1 person. Written test process descriptions: <b>none</b>.</p>`,
+`<div class="meta">İK tablosu, test ekibi · 4. gün dışa aktarıldı</div>
+<div class="scroll"><table><tr><th>Kişi</th><th>Test eğitimi</th><th>İşe alıştırma</th></tr>
+<tr><td>Okan</td><td>Dış kurs, 6 yıl önce</td><td>–</td></tr>
+<tr><td>Test uzmanı 2</td><td>Yok</td><td>"Okan'ı izle"</td></tr>
+<tr><td>Test uzmanı 3</td><td>Yok</td><td>"Okan'ı izle"</td></tr></table></div>
+<p>Not: 2 yıl önce bir test yönetim aracı lisansı alınmış. 1 kişi kullanıyor. Yazılı test süreci tanımı: <b>yok</b>.</p>`)},
+E8:{t:B('E8 · Regression test folder','E8 · Regresyon testi klasörü'),b:B(
+`<div class="meta">Shared drive /QA/regression · listing on day 3</div>
+<div class="scroll"><table><tr><th>File</th><th>Last change</th></tr>
+<tr><td>regression_booking.xlsx</td><td>14 months ago</td></tr>
+<tr><td>regression_booking_v2_FINAL.xlsx</td><td>8 months ago</td></tr>
+<tr><td>regression_booking_FINAL_real.xlsx (Okan's laptop)</td><td>3 weeks ago</td></tr>
+<tr><td>slot_lock_tests_DO_NOT_DELETE.xlsx</td><td><span class="stamp">deleted 5 weeks ago</span></td></tr></table></div>
+<p>Okan: "The test that would have caught the double-booking was in the deleted file. There is no history, so it's gone."</p>`,
+`<div class="meta">Ortak sürücü /QA/regression · 3. gün listesi</div>
+<div class="scroll"><table><tr><th>Dosya</th><th>Son değişiklik</th></tr>
+<tr><td>regression_booking.xlsx</td><td>14 ay önce</td></tr>
+<tr><td>regression_booking_v2_FINAL.xlsx</td><td>8 ay önce</td></tr>
+<tr><td>regression_booking_FINAL_real.xlsx (Okan'ın dizüstü bilgisayarı)</td><td>3 hafta önce</td></tr>
+<tr><td>slot_lock_tests_DO_NOT_DELETE.xlsx</td><td><span class="stamp">5 hafta önce silindi</span></td></tr></table></div>
+<p>Okan: "Çift randevuyu yakalayacak test silinen dosyadaydı. Geçmiş kaydı yok, yani kayboldu."</p>`)},
+/* ----- K2 (Sena) ----- */
+E9:{t:B('E9 · Release note 4.2','E9 · Sürüm notu 4.2'),b:B(
+`<div class="meta">KavakBook 4.2 · planned release: 18.12.2026 · feature added to scope: 14.12.2026</div>
+<p>When the server does not answer a booking request in time, the app now sends the request again automatically. Patients no longer have to repeat the step by hand when there is a short connection problem.</p>`,
+`<div class="meta">KavakBook 4.2 · planlanan sürüm: 18.12.2026 · özelliğin kapsama alınması: 14.12.2026</div>
+<p>Randevu oluşturma isteğine sunucudan zamanında yanıt gelmediğinde uygulama artık isteği otomatik olarak yeniden gönderiyor. Böylece hastaların geçici bağlantı sorunlarında işlemi elle tekrarlamasına gerek kalmıyor.</p>`)},
+E10:{t:B('E10 · Product risk list','E10 · Ürün risk listesi'),b:B(
+`<div class="meta">Last update: 10.12.2026 · Participants: test manager, software developer, business analyst, product owner</div>
+<div class="scroll"><table class="stack"><thead><tr><th>Risk</th><th>Category</th><th>Likelihood</th><th>Impact</th><th>Priority</th></tr></thead><tbody>
+<tr><td>A patient cannot book because of a system error</td><td>Functional</td><td>Medium</td><td>High</td><td>High</td></tr>
+<tr><td>Times when the doctor is not available are shown as available</td><td>Functional</td><td>Medium</td><td>High</td><td>High</td></tr>
+<tr><td>Unauthorized people see personal and health data</td><td>Security</td><td>Low</td><td>High</td><td>High</td></tr></tbody></table></div>`,
+`<div class="meta">Son güncelleme: 10.12.2026 · Katılanlar: test yöneticisi, yazılım geliştirici, iş analisti, ürün sahibi</div>
+<div class="scroll"><table class="stack"><thead><tr><th>Risk</th><th>Kategori</th><th>Olasılık</th><th>Etki</th><th>Öncelik</th></tr></thead><tbody>
+<tr><td>Hastanın sistem hatası nedeniyle randevu oluşturamaması</td><td>Fonksiyonel</td><td>Orta</td><td>Yüksek</td><td>Yüksek</td></tr>
+<tr><td>Doktorun takviminde müsait olmayan saatlerin müsait gösterilmesi</td><td>Fonksiyonel</td><td>Orta</td><td>Yüksek</td><td>Yüksek</td></tr>
+<tr><td>Kişisel ve sağlık bilgilerinin yetkisiz kişilerce görüntülenmesi</td><td>Güvenlik</td><td>Düşük</td><td>Yüksek</td><td>Yüksek</td></tr></tbody></table></div>`)},
+E11:{t:B('E11 · Exit criteria from the test plan','E11 · Test planından çıkış kriterleri'),b:B(
+`<div class="meta">Written: 11.12.2026 · planned release: 18.12.2026</div>
+<ol><li>At least 95% of the planned tests have been executed.</li><li>There are no open critical defects.</li><li>All high-priority risks have been tested and reduced to an acceptable level.</li></ol>`,
+`<div class="meta">Hazırlanma: 11.12.2026 · planlanan sürüm: 18.12.2026</div>
+<ol><li>Planlanan testlerin en az %95'i koşulmuş olmalıdır.</li><li>Açık kritik hata bulunmamalıdır.</li><li>Tüm yüksek öncelikli riskler test edilmeli ve kabul edilebilir seviyeye indirilmelidir.</li></ol>`)},
+E12:{t:B('E12 · Test status report','E12 · Test durum raporu'),b:B(
+`<div class="meta">Report date: 17.12.2026</div>
+<div class="scroll"><table><tr><th>Measure</th><th>Status</th></tr>
+<tr><td>Tests executed</td><td>96 / 100 (96%)</td></tr><tr><td>Result</td><td>90 passed, 6 failed</td></tr><tr><td>Not executed yet</td><td>4</td></tr>
+<tr><td>Open defects</td><td>1 critical, 2 high, 3 low</td></tr><tr><td>High-priority risks</td><td>3 of 4 reduced to an acceptable level</td></tr></table></div>
+<p><b>Open critical defect:</b> "The screen keeps loading while I book. Afterwards I see two separate appointments for the same doctor and the same time on my appointments page."</p>
+<p><b>Comment by the author of the report:</b> "We have completed 96% of the planned tests. Only four tests are left. Our test process is going very well and we can make the planned release date."</p>`,
+`<div class="meta">Rapor tarihi: 17.12.2026</div>
+<div class="scroll"><table><tr><th>Ölçüm</th><th>Durum</th></tr>
+<tr><td>Koşulan test</td><td>96 / 100 (%96)</td></tr><tr><td>Sonuç</td><td>90 geçen, 6 başarısız</td></tr><tr><td>Henüz koşulmayan test</td><td>4</td></tr>
+<tr><td>Açık hatalar</td><td>1 kritik, 2 yüksek, 3 düşük</td></tr><tr><td>Yüksek öncelikli riskler</td><td>4 riskten 3'ü kabul edilebilir seviyede</td></tr></table></div>
+<p><b>Açık kritik hata kaydı:</b> "Randevu alırken ekran bir süre yükleniyor. İşlem tamamlandıktan sonra randevularım sayfasında aynı doktor ve aynı saat için iki ayrı randevu görüyorum."</p>
+<p><b>Raporu hazırlayanın yorumu:</b> "Planlanan testlerin %96'sını tamamladık. Yalnızca dört testimiz kaldı. Test sürecimiz oldukça iyi ilerliyor ve planlanan yayın tarihine yetişebilecek durumdayız."</p>`)},
+/* ----- K3 (Berkay) ----- */
+E13:{t:B('E13 · Environment setup note (Confluence)','E13 · Ortam kurulum notu (Confluence)'),b:B(
+`<div class="meta">Page: Staging environment – setup record · 19.12.2026</div>
+<p>Staging was restored from the production backup of 19 December. The SMS service was left with the same configuration as production (for the integration tests).</p>
+<p>Note: the masking script (mask_patients.sql) exists in the repo. It was not run in this restore.</p>`,
+`<div class="meta">Sayfa: Staging Ortamı – Kurulum Kaydı · 19.12.2026</div>
+<p>Staging, 19 Aralık production backup'ından restore edildi. SMS servisi production config ile aynı bırakıldı (entegrasyon testleri için).</p>
+<p>Not: Maskeleme script'i (mask_patients.sql) repo'da mevcut, bu restore'da çalıştırılmadı.</p>`)},
+E14:{t:B('E14 · SMS gateway log','E14 · SMS gateway log\'u'),b:B(
+`<div class="meta">20.12.2026 · 10:42 – 10:57</div>
+<div class="scroll"><table><tr><th>Field</th><th>Value</th></tr><tr><td>Source server</td><td>staging-01</td></tr><tr><td>Sent</td><td>2,312 SMS</td></tr><tr><td>Recipients</td><td>real patient numbers</td></tr><tr><td>Template</td><td>"TEST – please ignore"</td></tr><tr><td>Status</td><td>DELIVERED</td></tr></table></div>`,
+`<div class="meta">20.12.2026 · 10:42 – 10:57</div>
+<div class="scroll"><table><tr><th>Alan</th><th>Değer</th></tr><tr><td>Kaynak sunucu</td><td>staging-01</td></tr><tr><td>Gönderilen</td><td>2.312 SMS</td></tr><tr><td>Alıcılar</td><td>gerçek hasta numaraları</td></tr><tr><td>Şablon</td><td>"TEST – lütfen dikkate almayın"</td></tr><tr><td>Durum</td><td>DELIVERED</td></tr></table></div>`)},
+E15:{t:B('E15 · Environment checklist','E15 · Ortam kontrol listesi'),b:B(
+`<div class="meta">Staging readiness check – v1 · Prepared by: Ops team</div><p>☑ The application opens</p><p>☑ Login works</p>`,
+`<div class="meta">Staging hazırlık kontrolü – v1 · Hazırlayan: Ops ekibi</div><p>☑ Uygulama açılıyor</p><p>☑ Login çalışıyor</p>`)},
+E16:{t:B('E16 · Test case list, booking module','E16 · Test case listesi, randevu modülü'),b:B(
+`<div class="scroll"><table><tr><th>ID</th><th>Test case</th><th>Result</th></tr><tr><td>TC-101</td><td>Create appointment</td><td>PASSED</td></tr><tr><td>TC-102</td><td>Cancel appointment</td><td>PASSED</td></tr><tr><td>TC-103</td><td>Update appointment</td><td>PASSED</td></tr></table></div>
+<p>Coverage note: "The booking module is 100% tested."</p>`,
+`<div class="scroll"><table><tr><th>ID</th><th>Test case</th><th>Sonuç</th></tr><tr><td>TC-101</td><td>Randevu oluştur</td><td>PASSED</td></tr><tr><td>TC-102</td><td>Randevu iptal et</td><td>PASSED</td></tr><tr><td>TC-103</td><td>Randevu güncelle</td><td>PASSED</td></tr></table></div>
+<p>Coverage notu: "Randevu modülü %100 test edildi."</p>`)},
+E17:{t:B('E17 · Production incident report','E17 · Production olay raporu'),b:B(
+`<div class="meta">Incident: INC-2207</div><p>Two receptionists booked the same slot of the same doctor in the same second. The system accepted both records.</p><p><b>Impact:</b> 1,214 double-booked appointments.</p>`,
+`<div class="meta">Olay: INC-2207</div><p>İki resepsiyonist aynı saniyede aynı doktorun aynı slot'una randevu verdi. Sistem iki kaydı da kabul etti.</p><p><b>Etki:</b> 1.214 çift randevu kaydı.</p>`)},
+E18:{t:B('E18 · Requirement (user story)','E18 · Requirement (user story)'),b:B(
+`<div class="meta">US-48 · Appointment conflict</div><p>"A doctor can have only one appointment in one time slot."</p><p><b>Acceptance criterion:</b> a second appointment cannot be saved in a full slot.</p>`,
+`<div class="meta">US-48 · Randevu çakışması</div><p>"Bir doktorun bir zaman diliminde yalnızca bir randevusu olabilir."</p><p><b>Kabul kriteri:</b> Dolu bir slot'a ikinci randevu kaydedilemez.</p>`)}
+};
+
+/* ---------- Misconceptions ---------- */
+const MIS={
+ M1:B('A document or a decision on paper proves the practice is done','Kâğıt üzerindeki bir belge ya da karar, uygulamanın yapıldığını kanıtlar'),
+ M2:B('Each team should have its own strategy, or the strategy is the same as a test plan','Her takımın kendi stratejisi olmalı ya da strateji ile test planı aynı şeydir'),
+ M3:B('Counting test cases shows the value of testing','Test senaryosu saymak testin değerini gösterir'),
+ M4:B('Management support in words is enough','Yönetimin sözlü desteği yeterlidir'),
+ M5:B('A tool makes a process a habit','Bir araç, süreci alışkanlık haline getirir'),
+ M6:B('Configuration management is only for source code','Konfigürasyon yönetimi sadece kaynak kod içindir'),
+ M7:B('Publishing a document is enough for people to use it','Bir belgeyi yayınlamak, insanların onu kullanması için yeterlidir'),
+ /* K2 */
+ M8:B('If a risk list exists, the risk assessment is done','Risk listesi varsa risk değerlendirmesi tamamdır'),
+ M9:B('If most tests have been executed, the product is ready','Testlerin çoğu koşulduysa ürün hazırdır'),
+ /* K3 */
+ M10:B('Real data is either always forbidden or always the best','Gerçek veri ya hep yasaktır ya hep en iyisidir'),
+ M11:B('If the test environment is up, it is ready for testing','Test ortamı açıldıysa teste hazırdır'),
+ M12:B('If all test cases pass, the system is correct','Bütün test case\'ler geçtiyse sistem doğrudur')
+};
+
+/* ---------- Steps ---------- */
+const S=[
+{type:'intro'},
+{type:'pre'},
+{type:'primer'},
+{type:'scene',who:'deniz',text:B('Please read my email (E1) first. Then let\'s start with the basics.','Önce e-postamı (E1) oku lütfen. Sonra temellerden başlayalım.'),ev:['E1']},
+
+/* ===== TPS G1 ===== */
+{type:'learn',goal:'TPS1',title:B('Test policy: why do we test?','Test politikası: neden test ediyoruz?'),
+ pts:[B('A <b>test policy</b> is a short document. It says why the company tests and what it expects from testing.','<b>Test politikası</b> kısa bir belgedir. Şirketin neden test yaptığını ve testten ne beklediğini söyler.'),
+ B('Step 1: define <b>test goals</b> from business needs and from what management wants (P1.1).','1. adım: İş ihtiyaçlarından ve yönetimin isteklerinden <b>test hedefleri</b> çıkar (P1.1).'),
+ B('Step 2: write the <b>policy</b> on these goals and agree on it with stakeholders, e.g. senior management (P1.2).','2. adım: <b>Politikayı</b> bu hedeflere göre yaz ve paydaşlarla, örneğin üst yönetimle, üzerinde anlaş (P1.2).'),
+ B('Step 3: <b>share and explain</b> it to everyone, also outside testing (P1.3). Review it about once a year.','3. adım: Politikayı test ekibi dışındakiler dahil herkesle <b>paylaş ve anlat</b> (P1.3). Yılda bir kez gözden geçir.')],
+ key:B('A policy only works if people know it and agree with it.','Politika ancak insanlar onu biliyor ve kabul ediyorsa işe yarar.'),
+ ref:'2.1 TPS · G1 · P1.1–P1.3 · pp. 28–30'},
+{type:'scene',who:'okan',text:B('Wait, we already have a test policy on the wiki (E2). And here are my interview notes (E3).','Dur, wikide zaten bir test politikamız var (E2). Görüşme notların da burada (E3).'),ev:['E2','E3']},
+{type:'dec',id:'d2',goal:'TPS1',rate:true,ev:['E2','E3'],who:'deniz',ctx:B('"So we already have a policy. Goal done, right?"','"Demek ki zaten bir politikamız var. Hedef tamam, değil mi?"'),
+ q:B('Look at E2 and E3. How far is TPS G1 "Establish a Test Policy" achieved?','E2 ve E3\'e bak. TPS G1 "Test politikası oluştur" ne kadar karşılanmış?'),
+ o:[
+ {t:B('Fully achieved: a written policy exists.','Tamamen karşılanmış: yazılı bir politika var.'),s:0,
+  fb:B('A document alone is not enough. It was never agreed, never shared and nobody uses it (E3).','Tek başına belge yetmez. Üzerinde hiç anlaşılmamış, paylaşılmamış ve kimse kullanmıyor (E3).'),c:null},
+ {t:B('Partially achieved: a document exists, but no goals from business needs, no agreement, no sharing, and nobody uses it.','Kısmen karşılanmış: belge var ama iş ihtiyaçlarından gelen hedefler yok, onay yok, paylaşım yok ve kimse kullanmıyor.'),s:2,
+  fb:B('Right. Something exists, so it is not "nothing". But P1.1, the agreement in P1.2 and P1.3 are missing.','Doğru. Bir şey var, yani "hiç" değil. Ama P1.1, P1.2\'deki onay ve P1.3 eksik.'),c:null},
+ {t:B('Not achieved at all.','Hiç karşılanmamış.'),s:1,
+  fb:B('Close, but there is a policy page with a definition and objectives. Most assessors would say "partially" and name what is missing.','Yakın, ama tanım ve amaçlar içeren bir politika sayfası var. Çoğu değerlendirici "kısmen" der ve eksikleri sayar.'),c:null}],
+ ref:'2.1 TPS · G1 · P1.1–P1.3 · pp. 28–30',mis:'M1'},
+
+/* ===== TPS G2 ===== */
+{type:'learn',goal:'TPS2',title:B('Test strategy: how do we test, as a company?','Test stratejisi: şirket olarak nasıl test ediyoruz?'),
+ pts:[B('The <b>test strategy</b> turns the policy into one common way of testing for the whole company (or program).','<b>Test stratejisi</b>, politikayı tüm şirket (ya da program) için tek ve ortak bir test yöntemine dönüştürür.'),
+ B('It is based on the <b>generic product risks</b> of the kind of products the company makes.','Şirketin ürettiği ürünlerin <b>genel ürün risklerine</b> dayanır.'),
+ B('It names the <b>test levels</b> (unit, integration, system, acceptance) and <b>test types</b> (functional, regression, performance…).','<b>Test seviyelerini</b> (birim, entegrasyon, sistem, kabul) ve <b>test türlerini</b> (fonksiyonel, regresyon, performans…) belirler.'),
+ B('For each level: its goal, who is responsible, main tasks, <b>entry and exit criteria</b> (P2.1). Then it is shared with everyone (P2.2).','Her seviye için: amacı, sorumlusu, ana görevleri, <b>giriş ve çıkış kriterleri</b> (P2.1). Sonra herkesle paylaşılır (P2.2).'),
+ B('Teams may adapt it in their test plan, but they must write down where and why they differ.','Takımlar stratejiyi test planlarında uyarlayabilir ama nerede ve neden farklı olduklarını yazmak zorundadır.')],
+ key:B('Policy = why we test. Strategy = how everyone tests. Test plan = what we test in one release.','Politika = neden test ediyoruz. Strateji = herkes nasıl test ediyor. Test planı = tek bir sürümde neyi test ediyoruz.'),
+ ref:'2.1 TPS · G2 · P2.1, P2.2 · pp. 30–31'},
+{type:'scene',who:'selin',text:B('I wrote down how both teams test today (E4). Have a look.','İki takımın bugün nasıl test ettiğini yazdım (E4). Bir bak.'),ev:['E4']},
+{type:'dec',id:'d3',goal:'TPS2',ev:['E4'],who:'selin',ctx:B('"Mobile is different from Web. Let each team write its own strategy."','"Mobil, Web\'den farklı. Her takım kendi stratejisini yazsın."'),
+ q:B('What do you answer Selin?','Selin\'e ne cevap verirsin?'),
+ o:[
+ {t:B('Good idea. Each team knows its product best.','İyi fikir. Her takım kendi ürününü en iyi bilir.'),s:0,
+  fb:B('E4 shows the problem: each team thinks the other tests the booking API. Separate strategies leave gaps.','E4 sorunu gösteriyor: her takım randevu API\'sini diğerinin test ettiğini sanıyor. Ayrı stratejiler boşluk bırakır.'),c:B('The booking API stays untested.','Randevu API\'si test edilmeden kalıyor.')},
+ {t:B('One Kavak-wide strategy with clear test levels and owners. Each team adapts it in its test plan and writes down any differences.','Test seviyeleri ve sorumluları net olan tek bir Kavak stratejisi. Her takım bunu test planında uyarlar ve farkları yazar.'),s:2,
+  fb:B('That is TMMi G2: one organization-wide strategy, adapted per project, with differences documented (e.g. in the test plan).','TMMi G2 budur: tek bir kurum çapında strateji; projeye göre uyarlanır ve farklar (ör. test planında) yazılır.'),c:B('The strategy says: Web owns the booking API integration test.','Strateji diyor ki: randevu API entegrasyon testinden Web sorumlu.')},
+ {t:B('No strategy needed; each release test plan is enough.','Stratejiye gerek yok; her sürümün test planı yeterli.'),s:0,
+  fb:B('A test plan is for one release. The strategy is long-lived and the same for everyone. They are different things.','Test planı tek bir sürüm içindir. Strateji uzun ömürlüdür ve herkes için aynıdır. Farklı şeylerdir.'),c:null}],
+ ref:'2.1 TPS · G2 · P2.1 · p. 30',mis:'M2'},
+/* ===== IH G1 ===== */
+{type:'learn',goal:'IH1',title:B('Governance: what senior management must do','Yönetişim: üst yönetim ne yapmalı?'),
+ pts:[B('<b>Implementation and Habit</b> is about making testing last, even under stress. G1 is the role of <b>senior management</b>.','<b>Implementation and Habit</b>, testin baskı altında bile kalıcı olmasıyla ilgilidir. G1, <b>üst yönetimin</b> rolüdür.'),
+ B('They set <b>test directives</b>: what matters and which improvements come first (P1.1).','<b>Test yönergelerini</b> belirlerler: neyin önemli olduğunu ve hangi iyileştirmenin önce geleceğini (P1.1).'),
+ B('They say what information they need and use it, e.g. the indicators (P1.2).','Hangi bilgiye ihtiyaç duyduklarını söyler ve bunu kullanırlar, ör. göstergeler (P1.2).'),
+ B('They give <b>authority</b> to a named person and hold people accountable (P1.3).','Belirli bir kişiye <b>yetki</b> verir ve insanları sorumlu tutarlar (P1.3).'),
+ B('They provide <b>budget, time and people</b> for improvement (P1.4).','İyileştirme için <b>bütçe, zaman ve insan</b> sağlarlar (P1.4).')],
+ key:B('Support in words is not governance. Authority, resources and follow-up are.','Sözlü destek yönetişim değildir. Yetki, kaynak ve takip yönetişimdir.'),
+ ref:'2.6 IH · G1 · P1.1–P1.4 · pp. 66–68'},
+{type:'scene',who:'deniz',text:B('Here are the minutes from last week\'s board meeting (E6), my message about what the board wants to know (E5), and HR\'s training and tools record (E7).','Geçen haftaki yönetim kurulu toplantısının tutanağı (E6), yönetim kurulunun ne bilmek istediğine dair mesajım (E5) ve İK\'nın eğitim ve araç kaydı (E7) burada.'),ev:['E6','E5','E7']},
+{type:'dec',id:'d8',goal:'IH1',ev:['E6','E5','E7'],who:'deniz',ctx:B('"I fully support you! But no budget or people. Teams will do it next to their work."','"Seni tamamen destekliyorum! Ama bütçe ya da insan yok. Takımlar işlerinin yanında yapacak."'),
+ q:B('What do you ask Deniz for?','Deniz\'den ne istersin?'),
+ o:[
+ {t:B('A named owner with authority, reserved time and budget, and a monthly review using the indicators.','Yetkili ve adı belli bir sorumlu, ayrılmış zaman ve bütçe, göstergelerle aylık gözden geçirme.'),s:2,
+  fb:B('This covers P1.3 (authority), P1.4 (resources) and P1.2 (use the information).','Bu P1.3\'ü (yetki), P1.4\'ü (kaynak) ve P1.2\'yi (bilgiyi kullanma) karşılar.'),c:B('Deniz names you owner and books 15% of tester time for improvement.','Deniz seni sorumlu yapıyor ve test uzmanlarının zamanının %15\'ini iyileştirmeye ayırıyor.')},
+ {t:B('Nothing more. His support is enough to start.','Başka bir şey isteme. Desteği başlamak için yeterli.'),s:0,
+  fb:B('Without authority and resources, improvement is the first thing dropped when a deadline comes.','Yetki ve kaynak olmadan, bir son tarih geldiğinde ilk bırakılan şey iyileştirme olur.'),c:B('Week 3: a deadline. Improvement work stops.','3. hafta: bir son tarih. İyileştirme çalışması duruyor.')},
+ {t:B('Ask the board to make a TMMi certificate mandatory by next quarter.','Yönetim kurulundan gelecek çeyreğe kadar TMMi sertifikasını zorunlu yapmasını iste.'),s:0,
+  fb:B('A deadline without authority or resources is not governance, and the goal is a lasting process, not a certificate.','Yetki ve kaynak olmadan bir son tarih yönetişim değildir; amaç sertifika değil, kalıcı bir süreçtir.'),c:null}],
+ ref:'2.6 IH · G1 · P1.2–P1.4 · pp. 67–68',mis:'M4'},
+
+/* ===== IH G3 ===== */
+{type:'learn',goal:'IH3',title:B('Configuration management: never lose test work again','Konfigürasyon yönetimi: test çalışmasını bir daha kaybetme'),
+ pts:[B('<b>Test work products</b> are configuration items too: test plans, test scripts, test data, test logs, test reports.','<b>Test çıktıları</b> da konfigürasyon öğesidir: test planları, test betikleri, test verisi, test kayıtları, test raporları.'),
+ B('Set up a process: how items are stored and changed, who may change them, access control, backups (P3.1). You may reuse the developers\' system, e.g. Git.','Bir süreç kur: öğeler nasıl saklanır ve değiştirilir, kim değiştirebilir, erişim kontrolü, yedekler (P3.1). Geliştiricilerin sistemini, ör. Git\'i, kullanabilirsin.'),
+ B('Give each item a <b>unique ID</b> and an owner (P3.2).','Her öğeye <b>benzersiz bir kimlik</b> ve bir sahip ver (P3.2).'),
+ B('Keep <b>versions and a change history</b>, so old versions can be recovered (P3.3).','<b>Sürümleri ve değişiklik geçmişini</b> tut, böylece eski sürümler geri getirilebilir (P3.3).')],
+ key:B('If you can\'t find the right version, you can\'t trust the test.','Doğru sürümü bulamıyorsan teste güvenemezsin.'),
+ ref:'2.6 IH · G3 · P3.1–P3.3 · pp. 70–71'},
+{type:'scene',who:'okan',text:B('This is why I\'m nervous. Look at our regression folder (E8).','İşte bu yüzden tedirginim. Regresyon klasörümüze bak (E8).'),ev:['E8']},
+{type:'dec',id:'d12',goal:'IH3',ev:['E8'],who:'murat',ctx:B('"Configuration management is a developer thing. We have Git for code. Testers don\'t need it."','"Konfigürasyon yönetimi geliştiricilerin işi. Kod için Git\'imiz var. Test uzmanlarının buna ihtiyacı yok."'),
+ q:B('What do you do?','Ne yaparsın?'),
+ o:[
+ {t:B('Email the newest Excel file to everyone every Friday.','Her cuma en yeni Excel dosyasını herkese e-postayla gönder.'),s:0,
+  fb:B('E-mail copies create more versions, not control.','E-posta kopyaları kontrol değil, daha fazla sürüm yaratır.'),c:null},
+ {t:B('Put test plans, scripts and test data in Git next to the code: unique IDs, owners, access rules, version history and backups.','Test planlarını, betiklerini ve test verisini kodun yanında Git\'e koy: benzersiz kimlikler, sahipler, erişim kuralları, sürüm geçmişi ve yedekler.'),s:2,
+  fb:B('That covers P3.1 (process, reused from development), P3.2 (identify items with unique IDs) and P3.3 (versions and history).','Bu P3.1\'i (geliştirmeden alınan süreç), P3.2\'yi (öğeleri benzersiz kimliklerle tanımlama) ve P3.3\'ü (sürümler ve geçmiş) karşılar.'),c:B('The concurrency test is rewritten and saved in Git. It can never be lost again.','Eşzamanlılık testi yeniden yazılıp Git\'e kaydediliyor. Bir daha asla kaybolamaz.')},
+ {t:B('Agree with Murat: CM is only for code.','Murat\'a katıl: konfigürasyon yönetimi sadece kod içindir.'),s:0,
+  fb:B('TMMi says CM covers test work products: test plans, scripts, results, logs and reports. E8 shows what happens without it.','TMMi\'ye göre konfigürasyon yönetimi test çıktılarını da kapsar: test planları, betikler, sonuçlar, kayıtlar ve raporlar. E8 onsuz ne olduğunu gösteriyor.'),c:null}],
+ ref:'2.6 IH · G3 · P3.1–P3.3 · pp. 66, 70–71',mis:'M6'},
+/* ==================== K2 (Sena) ==================== */
+{type:'chap',tag:B('Chapter 2 · K2','Bölüm 2 · K2'),title:B('Planning and monitoring: could we have caught it before the release?','Planlama ve izleme: hatayı sürümden önce yakalayabilir miydik?'),
+ text:B('Now we go back to the days before release 4.2. You will replay two decisions the team had to make.','Şimdi 4.2 sürümünden önceki günlere dönüyoruz. Ekibin vermesi gereken iki kararı yeniden vereceksin.'),
+ cards:[[B('2.2 Test Planning','2.2 Test Planning'),B('Plans what to test, how, when and with whom, based on risks. Goals: product risk assessment (G1), test approach (G2), estimates (G3), test plan (G4), commitment to the plan (G5). pp. 33–34','Risklere göre neyin, nasıl, ne zaman ve kimlerle test edileceğini planlar. Hedefler: ürün risk değerlendirmesi (G1), test yaklaşımı (G2), tahminler (G3), test planı (G4), plana bağlılık (G5). s. 33–34')],
+ [B('2.3 Test Monitoring and Control','2.3 Test Monitoring and Control'),B('Shows deviations from the plan so that action can be taken. Goals: monitor test progress (G1), monitor product quality (G2), manage corrective actions to closure (G3). p. 44','Plandan sapmaları gösterir, böylece önlem alınabilir. Hedefler: test ilerlemesini izleme (G1), ürün kalitesini izleme (G2), düzeltici önlemleri sonuçlandırma (G3). s. 44')]]},
+
+{type:'learn',goal:'TPL1',title:B('Product risk assessment: what could go wrong?','Ürün risk değerlendirmesi: ne ters gidebilir?'),
+ pts:[B('A <b>product risk</b> is something that can go wrong in the product, e.g. a wrong appointment. A <b>test project risk</b> is about the test work, e.g. a tester is on leave.','<b>Ürün riski</b>, üründe ters gidebilecek bir şeydir, ör. yanlış randevu. <b>Test projesi riski</b> ise test işiyle ilgilidir, ör. test uzmanının izinde olması.'),
+ B('Step 1: <b>identify</b> the risks with the right stakeholders and the requirements, and write them down (P1.1).','1. adım: Riskleri doğru paydaşlarla ve gereksinimlerden yola çıkarak <b>belirle</b> ve yaz (P1.1).'),
+ B('Step 2: <b>analyze</b> likelihood and impact, put the risks in categories and prioritize them (P1.2).','2. adım: Olasılığı ve etkiyi <b>analiz et</b>, riskleri kategorilere ayır ve önceliklendir (P1.2).'),
+ B('<b>Revise</b> the list when needed, e.g. when requirements are new or change (P1.2).','Gerektiğinde, ör. gereksinimler yeni geldiğinde ya da değiştiğinde listeyi <b>güncelle</b> (P1.2).')],
+ key:B('The risks decide where you test most. Wrong list, wrong tests.','En çok neyi test edeceğini riskler belirler. Liste yanlışsa testler de yanlıştır.'),
+ ref:'2.2 TPL · G1 · P1.1, P1.2 · pp. 34–35'},
+{type:'scene',who:'okan',text:B('It is 16 December, two days before the release. Here are the release note (E9) and our product risk list (E10).','Bugün 16 Aralık, sürüme iki gün var. Sürüm notu (E9) ve ürün risk listemiz (E10) burada.'),ev:['E9','E10']},
+{type:'dec',id:'k2a',goal:'TPL1',ev:['E9','E10'],who:'okan',ctx:B('"The team wants to go on with the current test plan."','"Ekip mevcut test planıyla devam etmek istiyor."'),
+ q:B('What do you do?','Ne yaparsın?'),
+ o:[
+ {t:B('The risk list is ready. I go on with the current test plan.','Risk listesi hazır, mevcut test planıyla devam ederim.'),s:0,
+  fb:B('The double-booking risk of the new feature can be missed, and the system can be released with the defect.','Yeni özelliğin oluşturduğu çift randevu riski gözden kaçabilir ve sistem hatalı şekilde yayınlanabilir.'),c:null},
+ {t:B('I assess the risks of the new feature with the stakeholders and update the list.','Paydaşlarla yeni özelliğin risklerini değerlendirip listeyi güncellerim.'),s:2,
+  fb:B('A new feature can change product risks or add new ones. The list was updated on 10 December, but the feature came into scope later. The list exists, but it does not show the risks of this release, so the goal is only partially achieved.','Yeni bir özellik mevcut ürün risklerini değiştirebilir veya yeni riskler oluşturabilir. Liste 10 Aralık\'ta güncellenmiş, özellik ise kapsama sonradan alınmış. Liste var, ama bu sürümün risklerini göstermiyor. Bu yüzden hedef ancak kısmen karşılanıyor.'),
+  c:B('Likelihood, impact and priority of the new risk are clear, so the test approach can be reviewed too.','Yeni riskin olasılığı, etkisi ve önceliği netleşiyor, böylece test yaklaşımı da yeniden ele alınabiliyor.')},
+ {t:B('I write a few extra tests for the new feature right away.','Yeni özellik için hemen birkaç ek test yazarım.'),s:1,
+  fb:B('You may find some defects. But likelihood, impact and priority of the risk are not known, so the tests may not cover enough. The risk list is still out of date.','Bazı hatalar tespit edilebilir. Ancak riskin olasılık, etki ve öncelik değerleri belirlenmediği için test kapsamı yetersiz kalabilir. Risk listesi de güncellenmemiş olur.'),c:null}],
+ ref:'2.2 TPL · G1 · P1.1, P1.2 · pp. 34–35 · G2 · P2.2 · p. 37',mis:'M8'},
+
+{type:'learn',goal:'TMC2',title:B('Product quality: is the product good enough?','Ürün kalitesi: ürün yeterince iyi mi?'),
+ pts:[B('<b>Test progress</b> (G1) asks: how much of the test work is done? <b>Product quality</b> (G2) asks: how good is the product?','<b>Test ilerlemesi</b> (G1) sorar: test işinin ne kadarı bitti? <b>Ürün kalitesi</b> (G2) sorar: ürün ne kadar iyi?'),
+ B('Monitor <b>defects</b>: how many are open, and how serious are they (P2.2)?','<b>Hataları</b> izle: kaç tanesi açık, ne kadar önemliler (P2.2)?'),
+ B('Monitor <b>product risks</b>: which ones are already reduced by testing (P2.3)?','<b>Ürün risklerini</b> izle: hangileri testle azaltıldı (P2.3)?'),
+ B('Compare the status with the <b>exit criteria</b> in the test plan (P2.4), and discuss the result with stakeholders (P2.5).','Durumu test planındaki <b>çıkış kriterleriyle</b> karşılaştır (P2.4) ve sonucu paydaşlarla görüş (P2.5).')],
+ key:B('"We ran the tests" and "the product is good" are two different sentences.','"Testleri koştuk" ile "ürün iyi" iki farklı cümledir.'),
+ ref:'2.3 TMC · G2 · P2.2–P2.5 · pp. 47–49'},
+{type:'scene',who:'okan',text:B('It is 17 December, one day before the release. The risk list is up to date now: double booking was added, so we have 4 high-priority risks. Here are the exit criteria (E11) and today\'s status report (E12).','Bugün 17 Aralık, sürüme bir gün var. Risk listesi artık güncel: çift randevu riski eklendi, yani 4 yüksek öncelikli riskimiz var. Çıkış kriterleri (E11) ve bugünkü durum raporu (E12) burada.'),ev:['E11','E12']},
+{type:'dec',id:'k2b',goal:'TMC2',ev:['E11','E12'],who:'deniz',ctx:B('"The release is tomorrow. What do you recommend?"','"Sürüm yarın. Ne öneriyorsun?"'),
+ q:B('What do you do?','Ne yaparsın?'),
+ o:[
+ {t:B('96% of the tests are done and the report is positive. I approve the release.','Testlerin %96\'sı tamam, rapor da olumlu. Yayını onaylarım.'),s:0,
+  fb:B('You ignore an open critical defect and a product risk that is not reduced. Patients can get more than one appointment for the same time, and clinics can have problems in their daily work.','Açık kritik hata ve azaltılmamış ürün riski göz ardı edilir. Hastalar aynı saat için birden fazla randevu oluşturabilir ve klinikte operasyonel sorunlar yaşanabilir.'),c:null},
+ {t:B('To make the date, I relax the exit criteria myself and approve the release.','Tarihe yetişmek için çıkış kriterlerini kendim gevşetir, yayını onaylarım.'),s:0,
+  fb:B('The criteria get weaker without agreement with stakeholders, and the product does not get better. Exit criteria may be revisited (p. 51), but with an analysis and agreement.','Ürün kalitesi iyileştirilmeden, paydaşlarla anlaşılmadan kriterler gevşetilmiş olur. Çıkış kriterleri yeniden ele alınabilir (s. 51), ancak bu analizle ve paydaşların onayıyla yapılır.'),c:null},
+ {t:B('I compare the report with the exit criteria and recommend not to release it like this.','Raporu çıkış kriterleriyle karşılaştırır, bu hâliyle yayınlamamayı öneririm.'),s:2,
+  fb:B('96% executed tests do not show that the product is good enough. Only one of the three exit criteria is met.','Testlerin %96\'sının koşulmuş olması, ürünün yeterli kalite seviyesine ulaştığını göstermez. Üç çıkış kriterinden yalnızca biri karşılanmıştır.'),
+  c:B('The open defects and the remaining risk are discussed with stakeholders. No release is recommended until the critical defect is fixed and the risks are at an acceptable level.','Açık hatalar ve azaltılmamış risk paydaşlarla değerlendiriliyor. Kritik hata giderilene ve riskler kabul edilebilir seviyeye inene kadar yayın önerilmiyor.')}],
+ ref:'2.3 TMC · G2 · P2.2, P2.3 · p. 48 · P2.4 · pp. 48–49 · G3 · P3.2 · pp. 50–51',mis:'M9'},
+{type:'scene',who:'deniz',text:B('End of the replay. In reality, nobody stopped release 4.2. It went out on 18 December, and 1,214 appointments were double-booked.','Geriye dönüş burada bitiyor. Gerçekte 4.2 sürümünü kimse durdurmadı. Sürüm 18 Aralık\'ta yayınlandı ve 1.214 randevu çift kaydedildi.')},
+
+/* ==================== K3 (Berkay) ==================== */
+{type:'chap',tag:B('Chapter 3 · K3','Bölüm 3 · K3'),title:B('Test environment and test design','Test ortamı ve test tasarımı'),
+ text:B('You are back in the present. Now you look at both incidents: the test SMS to about 2,300 real patients, and the defect that the tests did not find.','Bugüne döndün. Şimdi iki olaya da bakıyorsun: yaklaşık 2.300 gerçek hastaya giden test SMS\'i ve testlerin bulamadığı hata.'),
+ cards:[[B('2.4 Test Design and Execution','2.4 Test Design and Execution'),B('Derive test conditions and test cases from the test basis, implement and run them, and manage incidents to closure. Goals: analysis and design (G1), implementation (G2), execution (G3), incidents (G4). pp. 52–53','Test basis\'ten test condition ve test case türetmek, bunları uygulayıp çalıştırmak ve bulunan incident\'ları kapanana kadar yönetmek. Hedefler: analiz ve tasarım (G1), uygulama (G2), koşum (G3), incident\'lar (G4). s. 52–53')],
+ [B('2.5 Test Environment','2.5 Test Environment'),B('Define requirements for the test environment and generic test data, then build and manage the environment. Goals: requirements (G1), implementation (G2), manage and control (G3). pp. 60–61','Test ortamı ve generic test data için gereksinimleri tanımlamak, ortamı bu gereksinimlere göre kurmak ve yönetmek. Hedefler: gereksinimler (G1), uygulama (G2), yönetim ve kontrol (G3). s. 60–61')],
+ [B('Words to know','Bilinmesi gereken kelimeler'),B('Generic test data: background data not tied to one test case, e.g. all patient records. Specific test data: prepared for one test case, e.g. two users who choose the same slot.','Generic test data: belirli bir test case\'e ait olmayan, ortamın genelinde bulunan veri, ör. tüm hasta kayıtları. Specific test data: belirli bir test case için hazırlanan veri, ör. aynı slot\'u seçen iki kullanıcı.')]]},
+
+{type:'learn',goal:'TEV1',title:B('Environment requirements: what must the test environment be like?','Ortam gereksinimleri: test ortamı nasıl olmalı?'),
+ pts:[B('First collect the <b>needs, expectations and constraints</b> for the environment and the generic test data (P1.1).','Önce ortam ve generic test data için <b>ihtiyaçları, beklentileri ve kısıtları</b> topla (P1.1).'),
+ B('Turn them into prioritized <b>requirements</b> (P1.2), then check that they are necessary, sufficient and feasible (P1.3).','Bunları önceliklendirilmiş <b>gereksinimlere</b> dönüştür (P1.2), sonra gerekli, yeterli ve uygulanabilir olduklarını kontrol et (P1.3).'),
+ B('The environment and the data are then built from these requirements (G2).','Ortam ve veri daha sonra bu gereksinimlere göre oluşturulur (G2).'),
+ B('When real data is the source, sensitive data is <b>anonymized or masked</b> in line with the privacy policy (G2, P2.2).','Kaynak olarak gerçek veri kullanılıyorsa hassas veri, privacy policy\'ye uygun şekilde <b>anonimleştirilir ya da maskelenir</b> (G2, P2.2).')],
+ key:B('Requirements first, environment second.','Önce gereksinim, sonra ortam.'),
+ ref:'2.5 TEV · G1 · P1.1–P1.3 · pp. 61–62 · G2 · P2.2 · p. 63'},
+{type:'scene',who:'okan',text:B('About the SMS incident: this is the setup note of our staging environment (E13) and the log of the SMS gateway (E14).','SMS olayı hakkında: staging ortamımızın kurulum notu (E13) ve SMS gateway log\'u (E14) burada.'),ev:['E13','E14']},
+{type:'dec',id:'k3a',goal:'TEV1',ev:['E13','E14'],who:'deniz',ctx:B('"Management wants a proposal from you, so that this never happens again."','"Yönetim, bu olayın tekrar etmemesi için senden bir öneri istiyor."'),
+ q:B('What is your first proposal?','İlk önerin ne?'),
+ o:[
+ {t:B('Forbid real data in the test environment completely. We make up all data by hand.','Test ortamında gerçek veriyi tamamen yasaklayalım, tüm veriyi elle uyduralım.'),s:1,
+  fb:B('TMMi does not forbid real data: generic test data can also come from real-world datasets. What is expected is that sensitive data is anonymized or masked in line with the privacy policy. Also, the root cause is still there: the environment requirements are not defined.','TMMi gerçek veriyi yasaklamıyor: generic test data gerçek veri setlerinden de gelebilir. Beklenen, hassas verinin privacy policy\'ye uygun şekilde anonimleştirilmesi veya maskelenmesidir. Ayrıca kök neden olan ortam gereksinimleri hâlâ tanımlanmamış.'),
+  c:B('The SMS incident does not happen again. But data made up by hand does not show real usage patterns, so in the next sprint a defect that appears only in busy hours is missed.','SMS olayı tekrarlanmıyor. Ancak elle uydurulan veri gerçek kullanım örüntülerini yansıtmadığı için bir sonraki sprintte yoğun saatlere özgü bir hata testten kaçıyor.')},
+ {t:B('Use real data but mask it, replace the SMS service with a fake (virtualized) one, and write both down as test environment requirements.','Gerçek veriyi maskeleyerek kullanalım, SMS servisini sahte (virtualized) bir servisle değiştirelim ve bunları test environment requirement olarak yazalım.'),s:2,
+  fb:B('First the need becomes a requirement (G1), then the environment and the generic test data are built from it (G2). In E13 the masking script existed but was not used: the practice was defined but not applied.','Önce ihtiyaç gereksinime dönüştürülüyor (G1), sonra ortam ve generic test data bu gereksinimlere göre oluşturuluyor (G2). E13\'teki maskeleme script\'inin var olup kullanılmaması, practice\'in tanımlı ama uygulanmamış olduğunu gösteriyor.'),
+  c:B('The incident does not happen again and the tests stay realistic. The next environment is set up with the same rules.','Olay tekrarlanmıyor, testler gerçekçi kalıyor. Yeni gereksinimler sayesinde bir sonraki ortam kurulumu da aynı kurallarla yapılıyor.')},
+ {t:B('Send the testers an email: "Please be careful."','Tester\'lara "dikkatli olun" diye bir uyarı maili atalım.'),s:0,
+  fb:B('The problem is not personal care, it is a missing process. There are no requirements for the test environment and test data, so every setup depends on one person.','Sorun bireysel dikkat değil, süreç eksikliği. Test ortamı ve test verisi için hiçbir gereksinim tanımlanmamış, bu yüzden her kurulum kişiye bağlı kalıyor.'),
+  c:B('Three weeks later another team restores the same backup and a similar incident happens.','Üç hafta sonra başka bir ekip aynı backup\'ı restore ediyor ve benzer bir olay yaşanıyor.')}],
+ ref:'2.5 TEV · Introductory Notes · p. 60 · G1 · P1.2 · p. 61 · G2 · P2.2 · p. 63',mis:'M10'},
+
+{type:'learn',goal:'TEV2',title:B('Environment implementation: is it ready for testing?','Ortamın kurulması: teste hazır mı?'),
+ pts:[B('<b>Build</b> the environment from the requirements, including virtual services where needed (P2.1).','Ortamı, gerekiyorsa sanal servislerle birlikte, gereksinimlere göre <b>kur</b> (P2.1).'),
+ B('<b>Create</b> the generic test data from its requirements (P2.2).','Generic test data\'yı gereksinimlerine göre <b>oluştur</b> (P2.2).'),
+ B('<b>Specify</b> a smoke test for the environment: a list of checks (P2.3).','Ortam için bir smoke test <b>tanımla</b>: bir kontrol listesi (P2.3).'),
+ B('<b>Perform</b> the smoke test to decide whether the environment is ready for comprehensive testing (P2.4).','Ortamın kapsamlı teste hazır olup olmadığına karar vermek için smoke test\'i <b>uygula</b> (P2.4).')],
+ key:B('A smoke test answers one quick question: ready or not?','Smoke test tek ve hızlı bir soruyu cevaplar: hazır mı, değil mi?'),
+ ref:'2.5 TEV · G2 · P2.1–P2.4 · pp. 62–63'},
+{type:'scene',who:'okan',text:B('After the fixes, staging was set up again. The release is in 2 hours. This is the checklist of the Ops team (E15).','Düzeltmelerden sonra staging yeniden kuruldu. Release\'e 2 saat var. Ops ekibinin kontrol listesi (E15) burada.'),ev:['E15']},
+{type:'dec',id:'k3b',goal:'TEV2',ev:['E15'],who:'murat',ctx:B('"The environment is up, login works. Let\'s start testing."','"Ortam açıldı, login çalışıyor, teste başlayalım."'),
+ q:B('What do you do before testing starts?','Teste başlamadan önce ne yaparsın?'),
+ o:[
+ {t:B('Let\'s start, the environment works.','Başlayalım, ortam çalışıyor.'),s:0,
+  fb:B('An environment that is up is not always ready for testing. The checklist in E15 only shows that the application opens and login works. It does not check the SMS connection or the masking of the data.','Ortamın açılmış olması, teste hazır olduğu anlamına gelmez. E15\'teki kontrol listesi sadece uygulamanın açıldığını ve login\'in çalıştığını doğruluyor; SMS bağlantısı ve verinin maskelenmesi kontrol edilmiyor.'),
+  c:B('In the middle of testing, the team sees that the SMS setting still points to production. Testing stops and half an hour is lost.','Testin ortasında SMS ayarının hâlâ production\'ı gösterdiği fark ediliyor. Testler durduruluyor, yarım saat kayboluyor.')},
+ {t:B('Add "Is the SMS service connected to the mock?" and "Is the data masked?" to the checklist and run a short smoke test.','Kontrol listesine "SMS servisi mock\'a bağlı mı?" ve "Veri maskelenmiş mi?" maddelerini ekleyip kısa bir smoke test çalıştıralım.'),s:2,
+  fb:B('First the checks of the smoke test are specified (P2.3), then it is performed to decide whether the environment is ready for comprehensive testing (P2.4).','Önce smoke test\'in kontrolleri tanımlanıyor (P2.3), sonra ortamın kapsamlı teste hazır olup olmadığına karar vermek için uygulanıyor (P2.4).'),
+  c:B('The wrong SMS setting is found and fixed in 10 minutes. Testing goes smoothly.','10 dakikada SMS ayarındaki hata yakalanıyor ve düzeltiliyor. Testler sorunsuz ilerliyor.')},
+ {t:B('Run the whole regression suite once, to be sure.','Emin olmak için tüm regression suite\'i bir kez çalıştıralım.'),s:1,
+  fb:B('Checking the environment is the right idea. But a smoke test is for a quick "ready or not" decision, not for a full test.','Ortamı kontrol etme fikri doğru, ancak smoke test\'in amacı hızlı bir "hazır mı, değil mi" kararı vermek; tam test yapmak değil.'),
+  c:B('The mistake is found, but it takes 2 hours and the release is late.','Hata yakalanıyor ama 2 saat harcanıyor ve release gecikiyor.')}],
+ ref:'2.5 TEV · G2 · P2.3, P2.4 · p. 63',mis:'M11'},
+
+{type:'learn',goal:'TDE1',title:B('Test analysis and design: what should we test?','Test analizi ve tasarımı: neyi test etmeliyiz?'),
+ pts:[B('Study the <b>test basis</b>: requirements, user stories, acceptance criteria (P1.1).','<b>Test basis</b>\'i incele: gereksinimler, user story\'ler, kabul kriterleri (P1.1).'),
+ B('Derive <b>test conditions</b> from it and prioritize them by product risk (P1.2).','Buradan <b>test condition</b>\'ları türet ve ürün riskine göre önceliklendir (P1.2).'),
+ B('Derive <b>test cases</b> from the conditions (P1.3) and identify the specific test data they need (P1.4).','Condition\'lardan <b>test case</b>\'leri türet (P1.3) ve gereken specific test data\'yı belirle (P1.4).'),
+ B('Keep <b>traceability</b> between requirements and tests, so you can see which requirement has no test (P1.5).','Gereksinimler ile testler arasında <b>traceability</b> kur; böylece hangi gereksinimin testi olmadığını görürsün (P1.5).')],
+ key:B('A test that does not exist cannot fail.','Var olmayan bir test başarısız olamaz.'),
+ ref:'2.4 TDE · G1 · P1.1–P1.5 · pp. 53–55'},
+{type:'scene',who:'okan',text:B('Now the double bookings. The automatic resend was one way to get them, two receptionists at the same time was another. In both cases the system accepted a second booking in a full slot. Here are our test cases (E16), the incident report (E17) and the requirement (E18).','Şimdi çift randevular. Otomatik yeniden gönderme buna giden bir yoldu, aynı anda işlem yapan iki resepsiyonist başka bir yol. İkisinde de sistem dolu bir slot\'a ikinci kaydı kabul etti. Test case\'lerimiz (E16), olay raporu (E17) ve requirement (E18) burada.'),ev:['E16','E17','E18']},
+{type:'dec',id:'k3c',goal:'TDE1',ev:['E16','E17','E18'],who:'selin',ctx:B('"The test report says that everything passed."','"Test raporu her şeyin geçtiğini söylüyor."'),
+ q:B('All tests passed. Why was this defect missed, and what should be done?','Testlerin hepsi geçtiği halde bu hata neden kaçtı ve ne yapılmalı?'),
+ o:[
+ {t:B('If the tests passed, it is a developer mistake. The developer adds a unit test, and that is enough.','Testler geçtiyse bu bir developer hatası. Developer bir unit test eklesin, yeter.'),s:0,
+  fb:B('No test condition was defined for the rule in E18. The note "100% tested" in E16 only counts the test cases that exist. The problem is in test design: you cannot see the result of a test that does not exist.','E18\'deki kural için hiç test condition tanımlanmamış. E16\'daki "%100 test edildi" notu sadece var olan case\'leri sayıyor. Sorun test tasarımında: var olmayan bir testin sonucu görülmez.'),
+  c:B('In the next sprint a similar concurrency defect appears, this time when appointments are updated.','Bir sonraki sprintte benzer bir eşzamanlılık hatası bu kez randevu güncellemede çıkıyor.')},
+ {t:B('Derive the test condition "two bookings for the same slot at the same time" from the requirement, prioritize it by risk, prepare a test case and test data with two users, and link it to the requirement.','Requirement\'tan "aynı slot\'a eşzamanlı randevu" test condition\'ını türetelim, risk bazlı önceliklendirelim, iki kullanıcının aynı slot\'u seçtiği bir test case ve test data hazırlayalım, requirement\'a traceability ile bağlayalım.'),s:2,
+  fb:B('The test basis is analyzed (P1.1), a test condition is derived (P1.2), test case and test data are identified (P1.3, P1.4) and linked to the requirement (P1.5).','Test basis analiz ediliyor (P1.1), test condition türetiliyor (P1.2), test case ve test data belirleniyor (P1.3, P1.4) ve requirement ile bağlantı kuruluyor (P1.5).'),
+  c:B('The defect does not come back. Thanks to traceability, two more rules without a test condition are found.','Hata tekrar etmiyor. Traceability sayesinde, test condition\'ı olmayan başka iki kural daha bulunuyor.')},
+ {t:B('Run the existing tests more often.','Mevcut testleri daha sık çalıştıralım.'),s:0,
+  fb:B('What is missing is analysis and design, not execution. Running the same tests again does not show a scenario that was never written.','Eksik olan execution değil, analysis ve design. Aynı testleri tekrar çalıştırmak, hiç yazılmamış bir senaryoyu ortaya çıkarmaz.'),
+  c:B('The tests pass again, and the defect is missed again.','Testler yine geçiyor, hata yine yakalanmıyor.')}],
+ ref:'2.4 TDE · G1 · P1.1, P1.2 · p. 53 · P1.3, P1.4 · p. 54 · P1.5 · p. 55',mis:'M12'},
+{type:'end'},
+{type:'post'},
+{type:'final'}
+];
+
+/* ---------- Pre/post test ---------- */
+const T=[
+{q:B('Which sentence is correct?','Hangi cümle doğrudur?'),
+ o:[B('Policy, strategy and test plan are the same document.','Politika, strateji ve test planı aynı belgedir.'),B('The policy says why we test, the strategy says how everyone tests, the test plan says what we test in one release.','Politika neden test ettiğimizi, strateji herkesin nasıl test ettiğini, test planı tek bir sürümde neyi test ettiğimizi söyler.'),B('Each team writes its own strategy for each release.','Her takım her sürüm için kendi stratejisini yazar.'),B('A test policy is only needed at Level 3.','Test politikası sadece Seviye 3\'te gerekir.')],a:1,lo:'LO1',r:'2.1 TPS G1–G2, pp. 28–31'},
+{q:B('A test policy is on the wiki. It was never approved or presented, and developers have never heard of it. How is TPS G1 rated?','Wikide bir test politikası var. Hiç onaylanmamış, sunulmamış ve geliştiriciler hiç duymamış. TPS G1 nasıl değerlendirilir?'),
+ o:[B('Fully achieved, because the document exists','Tamamen karşılanmış, çünkü belge var'),B('Partially achieved: the document exists but agreement and distribution are missing','Kısmen karşılanmış: belge var ama onay ve paylaşım eksik'),B('Not applicable','Uygulanamaz'),B('Fully achieved once the CTO signs it','CTO imzalayınca tamamen karşılanmış olur')],a:1,lo:'LO3',r:'2.1 TPS G1, pp. 28–30'},
+{q:B('What is the first step to create a test policy?','Test politikası oluşturmanın ilk adımı nedir?'),
+ o:[B('Copy a template from the internet','İnternetten bir şablon kopyalamak'),B('Buy a test tool','Bir test aracı satın almak'),B('Define test goals from business needs and management directives','İş ihtiyaçlarından ve yönetim yönergelerinden test hedefleri belirlemek'),B('Write test cases for all features','Tüm özellikler için test senaryosu yazmak')],a:2,lo:'LO2',r:'2.1 TPS P1.1, pp. 28–29'},
+{q:B('The board decides "TMMi Level 2 in 12 months" but names no owner, gives no budget and plans no review. What is missing for IH G1?','Yönetim kurulu "12 ayda TMMi Seviye 2" kararı alıyor ama sorumlu atamıyor, bütçe vermiyor ve gözden geçirme planlamıyor. IH G1 için ne eksik?'),
+ o:[B('Nothing; the decision is enough','Hiçbir şey; karar yeterli'),B('A test tool','Bir test aracı'),B('More test cases','Daha fazla test senaryosu'),B('Authority for a named person, resources, and management using progress information','Belirli bir kişiye yetki, kaynak ve yönetimin ilerleme bilgisini kullanması')],a:3,lo:'LO3',r:'2.6 IH G1, pp. 66–68'},
+{q:B('Which items should be under configuration management (IH G3)?','Hangi öğeler konfigürasyon yönetimi altında olmalıdır (IH G3)?'),
+ o:[B('Only source code','Sadece kaynak kod'),B('Only the final test report','Sadece son test raporu'),B('Test work products: test plans, scripts, test data, logs and reports','Test çıktıları: test planları, betikler, test verisi, kayıtlar ve raporlar'),B('Nothing; it is a Level 3 topic','Hiçbiri; bu bir Seviye 3 konusu')],a:2,lo:'LO1',r:'2.6 IH G3, pp. 66, 70–71'},
+/* ----- K2 (Sena) ----- */
+{q:B('An automatic payment feature was added to an e-commerce app. The product risk list was written before this feature was developed. What should the team do?','Bir e-ticaret uygulamasına otomatik ödeme özelliği eklenmiştir. Mevcut ürün risk listesi, bu özellik geliştirilmeden önce hazırlanmıştır. Ekip ne yapmalıdır?'),
+ o:[B('Go on testing with the current risk list','Mevcut risk listesiyle testlere devam etmelidir'),B('Update the list only when a defect is found','Listeyi yalnızca bir hata bulunduğunda güncellemelidir'),B('Analyze the new risks with stakeholders and update the list','Paydaşlarla yeni riskleri analiz edip listeyi güncellemelidir'),B('Write new test cases without changing the list','Listeyi değiştirmeden yeni test senaryoları hazırlamalıdır')],a:2,lo:'LO4',r:'2.2 TPL P1.2, p. 35',w:B('A new feature can change product risks or add new ones.','Yeni bir özellik mevcut riskleri değiştirebilir veya yeni riskler oluşturabilir.')},
+{q:B('In a mobile banking app, 98% of the planned tests have been executed, but there are still two open critical defects. Which statement is correct?','Bir mobil bankacılık uygulamasında planlanan testlerin %98\'i koşulmuştur. Ancak sistemde hâlâ iki açık kritik hata vardır. Hangi değerlendirme doğrudur?'),
+ o:[B('Most tests were executed, so the product quality is good enough.','Testlerin büyük çoğunluğu koşulduğu için ürün yeterli kaliteye ulaşmıştır.'),B('Test progress is high, but product quality may still be too low.','Test ilerlemesi yüksek olsa da ürün kalitesi yeterli olmayabilir.'),B('Open critical defects only matter for test progress.','Açık kritik hatalar yalnızca test ilerlemesi değerlendirilirken dikkate alınmalıdır.'),B('Product quality cannot be judged before all tests are executed.','Testlerin tamamı koşulmadan ürün kalitesi değerlendirilemez.')],a:1,lo:'LO5',r:'2.3 TMC P2.2, p. 48',w:B('Executed tests do not show that the product is good enough.','Testlerin koşulmuş olması, ürünün yeterli kaliteye ulaştığını göstermez.')},
+{q:B('The table shows the exit criteria of a food delivery app. Which statement is correct?','Tabloda bir yemek sipariş uygulamasının çıkış kriterleri var. Hangi değerlendirme doğrudur?'),
+ x:B('<div class="scroll"><table><tr><th>Exit criterion</th><th>Expected</th><th>Actual</th></tr><tr><td>Tests executed</td><td>at least 90%</td><td>95%</td></tr><tr><td>Open critical defects</td><td>0</td><td>0</td></tr><tr><td>High-priority risks reduced</td><td>100%</td><td>75%</td></tr></table></div>','<div class="scroll"><table><tr><th>Çıkış kriteri</th><th>Beklenen</th><th>Gerçekleşen</th></tr><tr><td>Test koşum oranı</td><td>en az %90</td><td>%95</td></tr><tr><td>Açık kritik hata</td><td>0</td><td>0</td></tr><tr><td>Azaltılmış yüksek öncelikli riskler</td><td>%100</td><td>%75</td></tr></table></div>'),
+ o:[B('The target for executed tests is passed, so all criteria are met.','Test koşum oranı hedefi aşıldığı için tüm kriterler karşılanmıştır.'),B('There are no critical defects, so the product can be released.','Kritik hata bulunmadığı için ürün doğrudan yayınlanabilir.'),B('The risk criterion should be removed to make the release date.','Yayın tarihine yetişmek için risklerle ilgili kriter kaldırılmalıdır.'),B('Two criteria are met, the one for high-priority risks is not.','İki kriter karşılanmış, yüksek öncelikli risk kriteri karşılanmamıştır.')],a:3,lo:'LO5',r:'2.3 TMC P2.4, pp. 48–49',w:B('100% of the high-priority risks had to be reduced, but the actual value is 75%.','Yüksek öncelikli risklerin %100\'ü azaltılmalıydı, gerçekleşen %75\'tir.')},
+/* ----- K3 (Berkay) ----- */
+{q:B('An e-commerce company wants to copy its production database (customer names, addresses, phone numbers) to the test environment, to make it realistic. What is the best approach according to TMMi v2.0?','Bir e-ticaret şirketi, test ortamının gerçekçi olması için production veritabanını (müşteri adları, adresleri, telefon numaraları) test ortamına kopyalamak istiyor. TMMi v2.0\'a göre en uygun yaklaşım hangisidir?'),
+ o:[B('Production data must never be used in testing; all data must be made by hand.','Production verisi test ortamında kesinlikle kullanılamaz, tüm veri elle üretilmelidir.'),B('It is the most realistic source, so it should be copied as it is.','Veri en gerçekçi kaynak olduğu için olduğu gibi kopyalanmalıdır.'),B('It can be the source, but sensitive data must be anonymized or masked.','Kaynak olarak kullanılabilir, ancak hassas veriler anonimleştirilmeli veya maskelenmelidir.'),B('It can be copied if only the test team has access to the test environment.','Veri kopyalanabilir, yeter ki test ortamına sadece test ekibi erişsin.')],a:2,lo:'LO6',r:'2.5 TEV Introductory Notes, p. 60; G2 P2.2, p. 63',
+ w:B('Generic test data can come from real datasets. The condition is that sensitive data is masked in line with the privacy policy. Limiting access does not replace masking.','Generic test data gerçek veri setlerinden gelebilir. Şart, hassas verinin privacy policy\'ye uygun şekilde maskelenmesidir. Erişimi kısıtlamak maskelemenin yerini tutmaz.')},
+{q:B('A new test environment was set up for a banking app. The app opens and login works, but nobody checked the connection to the payment service or whether the test data was loaded. The test lead says: "The environment is ready, let\'s start." What should be done?','Bir bankacılık uygulaması için yeni test ortamı kuruldu. Uygulama açılıyor ve login çalışıyor, ama ödeme servisi bağlantısı ve test verisinin yüklenip yüklenmediği kontrol edilmedi. Test lideri "ortam hazır, teste başlayalım" diyor. Ne yapılmalıdır?'),
+ o:[B('Start testing, because the app opens and login works.','Uygulama açıldığı ve login çalıştığı için teste başlanmalıdır.'),B('Run a short environment smoke test with defined checks, then decide.','Tanımlı kontrollerle kısa bir ortam smoke test\'i yapılıp ona göre karar verilmelidir.'),B('Run the whole regression suite first, to be sure the environment is fine.','Ortamın sağlam olduğundan emin olmak için önce tüm regression suite çalıştırılmalıdır.'),B('Start testing and report environment problems as incidents when they appear.','Teste başlanmalı, ortamla ilgili sorunlar çıkarsa incident olarak raporlanmalıdır.')],a:1,lo:'LO6',r:'2.5 TEV G2 P2.3, P2.4, p. 63',
+ w:B('An environment that is up is not always ready. A short smoke test, specified in advance, decides this. The full regression suite is too much for a quick decision, and waiting for incidents shows the problem too late.','Ortamın açılmış olması teste hazır olduğu anlamına gelmez. Buna önceden tanımlanmış kısa bir smoke test karar verir. Tüm regression suite bu hızlı karar için fazladır; incident beklemek ise sorunu geç gösterir.')},
+{q:B('A library system has this requirement: "A member can borrow at most 3 books at the same time." All 40 test cases of the lending module passed, but in production there are members with 5 borrowed books. What should be done first?','Bir kütüphane sisteminde şu gereksinim var: "Bir üye aynı anda en fazla 3 kitap ödünç alabilir." Ödünç alma modülündeki 40 test case\'in hepsi geçti, ama canlı sistemde 5 kitap ödünç almış üyeler bulundu. Önce yapılması gereken nedir?'),
+ o:[B('Ask the developer to add a unit test, because it is a developer mistake','Hata developer kaynaklı olduğu için developer\'dan unit test eklemesini istemek'),B('Run the 40 existing test cases again','Mevcut 40 test case\'i tekrar çalıştırmak'),B('Derive a test condition and test case from the rule and link them to the requirement','Bu kuraldan test condition ve test case türetip gereksinimle traceability kurmak'),B('Repeat the smoke test of the test environment','Test ortamının smoke test\'ini tekrar yapmak')],a:2,lo:'LO6',r:'2.4 TDE G1 P1.1–P1.2, p. 53; P1.3, p. 54; P1.5, p. 55',
+ w:B('Passed tests do not mean that every requirement was tested. No test condition was defined for this rule. Analysis and design are missing, not execution. Traceability would have shown this gap earlier.','Testlerin hepsinin geçmesi, her gereksinimin test edildiği anlamına gelmez. Bu kural için hiç test condition tanımlanmamış. Eksik olan execution değil, analysis ve design. Traceability olsaydı bu boşluk önceden görülürdü.')}
+];
+/* Doğru şıkkın ön testteki yeri (0-3); son testte yer değişir */
+const POS=[1,3,0,2,3,1,0,2,0,3,1];
+const LOT={LO1:B('LO1 explain the purpose of TPS and IH and their goals','LO1 TPS ve IH\'nin amacını ve hedeflerini açıklamak'),LO2:B('LO2 choose the right steps to set up policy, strategy, governance and configuration management','LO2 politika, strateji, yönetişim ve konfigürasyon yönetimi için doğru adımları seçmek'),LO3:B('LO3 judge from evidence how far a K1 goal is achieved','LO3 kanıttan bir K1 hedefinin ne kadar karşılandığına karar vermek'),
+LO4:B('LO4 decide whether product risks must be reassessed after a change','LO4 bir değişiklikten sonra ürün risklerinin yeniden değerlendirilmesi gerekip gerekmediğine karar vermek'),LO5:B('LO5 tell test progress from product quality and judge whether a product is ready for release','LO5 test ilerlemesi ile ürün kalitesini ayırt edip ürünün yayına hazır olup olmadığını değerlendirmek'),
+LO6:B('LO6 judge from evidence whether a test environment and test design meet TMMi Level 2 (TEV G1–G2, TDE G1) and choose the corrective step for a missing practice','LO6 kanıtlara dayanarak bir test ortamının ve test tasarımının TMMi Level 2 beklentilerini (TEV G1–G2, TDE G1) karşılayıp karşılamadığını değerlendirmek ve eksik practice için düzeltici adıma karar vermek')};
+
+/* ---------- Oyun metinleri ---------- */
+Object.assign(U,{
+ inspect:B('Not examined yet','Henüz incelenmedi'),seen:B('Examined','İncelendi'),
+ need:B('Examine all the evidence first. Then you can decide.','Önce bütün kanıtları incele. Sonra karar verebilirsin.'),
+ seal:B('Seal the decision','Kararı mühürle'),close:B('Close','Kapat'),book:B('Rulebook','Kural kitabı'),
+ cf:B('Evidence','Kanıtlar'),cfempty:B('Evidence you examine is kept here.','İncelediğin kanıtlar burada durur.'),
+ map:B('Goals under investigation','Soruşturulan hedefler')
+});
+/* ---------- Durum ---------- */
+const KEY='kavak-dosya-v1';
+const fresh=()=>({i:0,ans:{},pre:{},post:{},start:Date.now(),seen:[]});
+let st=fresh();
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s.i==='number'&&s.i<S.length)st=s}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id),stage=$('stage');
+const DEC=S.filter(x=>x.type==='dec');
+const ROT=[2,0,1,1,0,2,2,1,0];
+const ord=s=>{const k=ROT[DEC.indexOf(s)%ROT.length];return s.o.map((_,i)=>(i+k)%s.o.length)};
+const LET=(s,i)=>'ABC'[ord(s).indexOf(i)];
+const sc=d=>st.ans[d.id]!=null?d.o[st.ans[d.id]].s:null;
+const GS=id=>GOALS.find(g=>g.id===id);
+let pick=null,hit=false;
+/* ---------- Portreler (özgün çizim) ---------- */
+const ART={
+ deniz:{bg:'#b9cad6',sk:'#e2b592',cl:'#22324a',back:'',hair:'<path d="M35 52C32 24 48 16 62 17c20 0 26 14 23 35-3-9-6-14-10-17-12 4-24 4-32 1-4 4-7 9-8 16Z" fill="#2a211d"/>',x:'<path d="M50 96l10 14 10-14 6 4-16 30-16-30Z" fill="#fff"/><path d="M57 108h6l3 22H54Z" fill="#a4362f"/>'},
+ murat:{bg:'#d9c6b0',sk:'#cf9a74',cl:'#3f6b74',back:'',hair:'<g fill="#1d1a1a"><circle cx="40" cy="36" r="10"/><circle cx="50" cy="27" r="11"/><circle cx="63" cy="25" r="11"/><circle cx="75" cy="31" r="10"/><circle cx="82" cy="41" r="7"/><circle cx="37" cy="45" r="6"/></g>',x:'<g fill="none" stroke="#1d1a1a" stroke-width="2.4"><rect x="41" y="51" width="16" height="12" rx="4"/><rect x="63" y="51" width="16" height="12" rx="4"/><path d="M57 56h6"/></g><path d="M44 97q16 16 32 0" fill="none" stroke="#2c4d54" stroke-width="5"/>'},
+ selin:{bg:'#d3cfe2',sk:'#f0c8a8',cl:'#8d3550',back:'<path d="M30 92C26 60 28 18 60 17s34 43 30 75Z" fill="#5b2f1c"/>',hair:'<path d="M35 56C35 30 46 24 60 24s25 8 25 32C80 46 72 40 62 36 56 44 44 46 35 56Z" fill="#6d3a23"/>',x:'<path d="M48 97l12 13 12-13" fill="none" stroke="#f0c8a8" stroke-width="7"/>'},
+ okan:{bg:'#c3d0bd',sk:'#e8bd9c',cl:'#5b5a3c',back:'',hair:'<path d="M35 58c-4-14 0-28 10-32-4 8-5 14-5 24ZM85 58c4-14 0-28-10-32 4 8 5 14 5 24Z" fill="#9aa09c"/>',x:'<path d="M47 72q13-8 26 0-13 4-26 0Z" fill="#8d938f"/><path d="M52 95l8 10 8-10 2 35H50Z" fill="#dfe5df"/>'}};
+const portrait=k=>{const a=ART[k];return`<svg viewBox="0 0 120 130" aria-hidden="true"><rect width="120" height="130" fill="${a.bg}"/>${a.back}<path d="M8 130c2-26 24-32 52-32s50 6 52 32Z" fill="${a.cl}"/><path d="M50 80h20v18q-10 10-20 0Z" fill="${a.sk}" style="filter:brightness(.88)"/><ellipse cx="60" cy="56" rx="25" ry="30" fill="${a.sk}"/><g fill="#241a16"><circle cx="50" cy="57" r="2.5"/><circle cx="70" cy="57" r="2.5"/></g><path d="M45 49q5-3 9 0M66 49q5-3 9 0M54 ${k==='okan'?77:74}q6 4 12 0" fill="none" stroke="#3a2a22" stroke-width="2" stroke-linecap="round"/>${a.hair}${a.x}</svg>`};
+/* ---------- Parçalar ---------- */
+const sheet=(tab,h)=>`<div class="in"><div class="tab">${tab}</div><div class="sheet">${h}</div></div>`;
+const say=(k,t)=>`<div class="say">${portrait(k)}<div class="tx"><div class="n">${L(P[k].n)}</div><p>${t}</p></div></div>`;
+const evName=k=>L(EV[k].t).replace(/^E\d+ · /,'');
+const evb=l=>l&&l.length?`<div class="evs">${l.map(k=>{const d=st.seen.includes(k);return`<button type="button" class="ev ${d?'done':''}" data-ev="${k}"><span class="no">${k}</span><span class="ti">${evName(k)}</span><span class="st">${L(d?U.seen:U.inspect)}</span></button>`}).join('')}</div>`:'';
+const nextBtn=t=>`<button class="go" type="button" id="b-next">${L(t||U.cont)}</button>`;
+const need=s=>(s.ev||[]).filter(k=>!st.seen.includes(k));
+/* ---------- Ekranlar ---------- */
+function rIntro(){return sheet(L(B('Open case: KavakBook','Açık dosya: KavakBook')),`<div class="cover"><div>
+<h1>${L(B('1,214 patients were double-booked. Nobody knows how testing missed it.','1.214 randevu çift kaydedildi. Testlerin bunu nasıl kaçırdığını kimse bilmiyor.'))}</h1>
+<p>${L(B('You are the new test process lead of Kavak Health. Question the team, examine the evidence and decide what went wrong. Your rulebook is TMMi Level 2.','Kavak Health\'in yeni test süreci liderisin. Ekibi dinle, kanıtları incele ve neyin yanlış gittiğine karar ver. Kural kitabın TMMi Seviye 2.'))}</p>
+<p>${L(B('<b>3 files, 18 pieces of evidence, 9 decisions.</b> After each decision you see why it was right or wrong. About 30–45 minutes.','<b>3 dosya, 18 kanıt, 9 karar.</b> Her karardan sonra neden doğru ya da yanlış olduğunu görürsün. Yaklaşık 30–45 dakika.'))}</p>
+${nextBtn(B('Start with the short pre-test','Kısa ön testle başla'))}</div>
+<figure class="photo" style="margin-inline:auto"><svg viewBox="0 0 400 270" role="img" aria-label="${L(B('Two patients booked in the same 17:45 slot','17:45 saatine yazılmış iki hasta'))}"><rect width="400" height="270" fill="#e4ebe7"/><rect width="400" height="46" fill="#143c33"/><text x="20" y="30" fill="#fff" font-family="Archivo,Arial,sans-serif" font-size="18" font-weight="700">KavakBook</text>
+${['17:15','17:30','17:45','18:00'].map((t,i)=>`<text x="20" y="${84+i*50}" font-family="Archivo,Arial,sans-serif" font-size="15" fill="#4d5e58">${t}</text><line x1="74" x2="384" y1="${104+i*50}" y2="${104+i*50}" stroke="#c9d4cd"/>`).join('')}
+<rect x="78" y="62" width="300" height="34" fill="#fff"/><text x="90" y="84" font-size="15" font-family="Archivo,Arial,sans-serif" fill="#13211d">M. Öz</text>
+<rect x="78" y="162" width="146" height="34" fill="#fff"/><text x="90" y="184" font-size="15" font-family="Archivo,Arial,sans-serif" fill="#13211d">S. Ay</text>
+<rect x="232" y="162" width="146" height="34" fill="#fff"/><text x="244" y="184" font-size="15" font-family="Archivo,Arial,sans-serif" fill="#13211d">E. Tan</text>
+<path d="M66 180c2-38 76-44 170-42s160 10 156 44-84 42-170 40S62 214 68 172" fill="none" stroke="#b3261e" stroke-width="5" stroke-linecap="round"/></svg>
+<p>${L(B('Same doctor, same time, two patients.','Aynı doktor, aynı saat, iki hasta.'))}</p></figure></div>`)}
+
+function rPrimer(){return sheet(L(B('File 1 of 3 · K1','Dosya 1 / 3 · K1')),`<h2>${L(B('The rulebook in one minute: TMMi','Bir dakikada kural kitabı: TMMi'))}</h2>
+<p>${L(B('<b>TMMi</b> (Test Maturity Model integration) has 5 maturity levels. Each level has <b>process areas</b>. Each process area has <b>goals</b> (G1, G2…), and each goal has <b>practices</b> (P1.1, P1.2…).','<b>TMMi</b> (Test Maturity Model integration) 5 olgunluk seviyesinden oluşur. Her seviyenin <b>süreç alanları</b> vardır. Her süreç alanının <b>hedefleri</b> (G1, G2…), her hedefin de <b>uygulamaları</b> (P1.1, P1.2…) vardır.'))}</p>
+<p>${L(B('<b>Level 2 Managed</b>: testing is a managed process that survives stress. In TMMi v2.0 it has 6 process areas (p. 17). This file covers two of them:','<b>Seviye 2 Yönetilen</b>: test, baskı altında da devam eden yönetilen bir süreçtir. TMMi v2.0\'da 6 süreç alanı vardır (s. 17). Bu dosya bunlardan ikisini kapsar:'))}</p>
+<div class="tri"><div><b>2.1 Test Policy and Strategy</b>${L(B('Why we test, how we test as a company, how we measure it. p. 27','Neden test ediyoruz, şirket olarak nasıl test ediyoruz, bunu nasıl ölçüyoruz. s. 27'))}</div>
+<div><b>2.6 Implementation and Habit</b>${L(B('Management support, processes and training, and version control of test work, so it all lasts. p. 66','Yönetim desteği, süreçler ve eğitim, test çalışmalarının sürüm kontrolü; hepsi kalıcı olsun diye. s. 66'))}</div>
+<div><b>${L(B('Words to know','Bilinmesi gereken kelimeler'))}</b>${L(B('Stakeholder: anyone affected by testing (managers, developers, product owner, customers).','Paydaş (stakeholder): testten etkilenen herkes (yöneticiler, geliştiriciler, ürün sahibi, müşteriler).'))}</div></div>${nextBtn(B('Meet Kavak Health','Kavak Health ile tanış'))}`)}
+
+const rChap=s=>sheet(L(s.tag).replace(/(Chapter|Bölüm) (\d)/,(m,w,n)=>w==='Chapter'?`File ${n} of 3`:`Dosya ${n} / 3`),`<h2>${L(s.title)}</h2><p>${L(s.text)}</p><div class="tri">${s.cards.map(c=>`<div><b>${L(c[0])}</b>${L(c[1])}</div>`).join('')}</div>${nextBtn()}`);
+const rLearn=s=>{const g=GS(s.goal);return sheet(`${L(U.book)} · ${L(U.learn)} ${GOALS.indexOf(g)+1} / ${GOALS.length}`,`<p class="small">${L(PAN[g.pa]).split(' · ')[0]} · ${L(g.n)}</p><h2>${L(s.title)}</h2><ul class="rules">${s.pts.map(p=>`<li>${L(p)}</li>`).join('')}</ul><p class="key">${L(s.key)}</p><p class="small">TMMi v2.0: ${s.ref}</p>${nextBtn(B('Got it, show me the case','Anladım, vakayı göster'))}`)};
+const rScene=s=>sheet(L(s.ev?B('Statement and evidence','İfade ve kanıtlar'):B('Statement','İfade')),`${say(s.who,L(s.text))}${evb(s.ev)}${nextBtn()}`);
+
+function rDec(s){const a=st.ans[s.id],n=DEC.indexOf(s)+1,g=GS(s.goal),lk=a==null&&need(s).length>0;
+ let h=`<p class="small">${g.pa} ${L(g.n)}</p>${say(s.who,L(s.ctx))}${evb(s.ev)}<div class="q" id="qq">${L(s.q)}</div>${lk?`<p class="lock">${L(U.need)}</p>`:''}<div class="opts ${lk?'locked':''}" role="group" aria-labelledby="qq">`;
+ h+=ord(s).map((i,p)=>{const o=s.o[i];let c='opt';if(a!=null){c+=' s'+o.s;if(i===a)c+=' pick';else if(o.s<2)c+=' dim'}return`<button type="button" class="${c}" data-opt="${i}" ${a!=null||lk?'disabled':`aria-pressed="${pick===i}"`}><span class="k">${'ABC'[p]}</span><span>${L(o.t)}</span></button>`}).join('')+'</div>';
+ if(a==null)h+=`<button class="go" type="button" id="b-seal" ${pick==null||lk?'disabled':''}>${L(U.seal)}</button>`;
+ else{const o=s.o[a],bi=s.o.findIndex(x=>x.s===2);
+  h+=`<div class="fb r${o.s} ${hit?'fresh':''}" id="fb" role="status"><div class="mark">${L([U.v0,U.v1,U.v2][o.s])}</div><p>${L(o.fb)}</p>${o.c?`<p><b>${L(U.next)}</b> ${L(o.c)}</p>`:''}${o.s<2?`<p><b>${L(U.best)} ${LET(s,bi)}.</b> ${L(s.o[bi].fb)}</p>`:''}${s.mis?`<div class="mis"><b>${L(U.mis)}</b> "${L(MIS[s.mis])}"</div>`:''}<div class="ref"><b>${L(U.basis)}</b> ${s.ref}</div></div>${nextBtn()}`}
+ return sheet(`${L(U.dec)} ${n} / ${DEC.length} · ${L(s.rate?U.rate:U.act)}`,h)}
+
+function rTest(mode){const box=st[mode],done=box.done,post=mode==='post';
+ return sheet(`${L(post?U.post:U.pre)} · ${T.length} ${L(B('questions','soru'))}`,`<h2>${L(post?B('What do you know now?','Şimdi ne biliyorsun?'):B('What do you already know?','Şu an ne biliyorsun?'))}</h2><p>${L(post?B('The same questions as at the start. After submitting you see the answers.','Baştaki soruların aynısı. Gönderdikten sonra cevapları görürsün.'):B('It is fine not to know. Your score is only for you.','Bilmemen sorun değil. Puanını sadece sen görürsün.'))}</p>
+<form id="tf">${T.map((t,i)=>{const a=box.a?box.a[i]:undefined,order=t.o.map((_,j)=>(j+t.a-(POS[i]+(post?2:0))+8)%4);
+ return`<fieldset class="tq ${done&&post?(a===t.a?'ok':'no'):''}"><legend>${i+1}. ${L(t.q)}</legend>${t.x?L(t.x):''}${order.map(j=>`<label><input type="radio" name="q${i}" value="${j}" ${a===j?'checked':''} ${done?'disabled':''}><span>${L(t.o[j])}</span></label>`).join('')}${done&&post?`<div class="ans"><b>${a===t.a?L(B('Correct.','Doğru.')):L(B('Not correct.','Yanlış.'))}</b> ${L(U.answer)}: <b>${L(t.o[t.a])}</b>${t.w?`<br>${L(t.w)}`:''}<br>${t.lo} · TMMi v2.0 ${t.r}</div>`:''}</fieldset>`}).join('')}
+${done?'':`<p class="lock" id="tmsg" role="alert" hidden></p><button class="go" type="submit">${L(U.submit)}</button>`}</form>${done?`<p class="key">${L(U.score)}: ${box.score} / ${T.length}</p>${nextBtn()}`:''}`)}
+
+const pts=()=>DEC.reduce((a,d)=>a+(sc(d)||0),0);
+function rEnd(){const C=[['Policy','Politika','Why we test. Goals first, agreed and shared.','Neden test ediyoruz. Önce hedefler; onaylanmış ve paylaşılmış.'],['Strategy','Strateji','One way of testing for the whole company; teams write down their differences.','Tüm şirket için tek test yöntemi; takımlar farklarını yazar.'],['Habit','Alışkanlık','Management gives authority, resources and follow-up; test work products are under version control.','Yönetim yetki, kaynak ve takip sağlar; test çıktıları sürüm kontrolündedir.'],['Risks','Riskler','When the product changes, the risk list changes too.','Ürün değişince risk listesi de değişir.'],['Quality','Kalite','Executed tests show progress. Exit criteria, defects and risks show whether the product is ready.','Koşulan testler ilerlemeyi gösterir. Ürünün hazır olup olmadığını çıkış kriterleri, hatalar ve riskler gösterir.'],['Environment','Ortam','Requirements first, sensitive data masked, and a smoke test before testing starts.','Önce gereksinim, maskelenmiş hassas veri ve testten önce bir smoke test.'],['Test design','Test tasarımı','All tests passed does not mean that no test condition is missing.','Bütün testlerin geçmesi, eksik test condition olmadığı anlamına gelmez.']];
+ return sheet(L(B('Closing report','Kapanış raporu')),`<h2>${L(B('Your decision score','Karar puanın'))}: ${pts()} / ${DEC.length*2}</h2><p>${L(B('What this case showed:','Bu dosyanın gösterdikleri:'))}</p><div class="tri">${C.map(c=>`<div><b>${L(B(c[0],c[1]))}</b>${L(B(c[2],c[3]))}</div>`).join('')}</div>${nextBtn(B('Go to the post-test','Son teste geç'))}`)}
+
+const mins=()=>Math.max(1,Math.round(((st.end||Date.now())-st.start)/60000));
+function rFinal(){const lo={};T.forEach((t,i)=>{const x=lo[t.lo]=lo[t.lo]||{n:0,pre:0,post:0};x.n++;if(st.pre.a?.[i]===t.a)x.pre++;if(st.post.a?.[i]===t.a)x.post++});
+ return sheet(L(B('Case closed','Dosya kapandı')),`<h1>${L(B('Kavak now knows why and how it tests.','Kavak artık neden ve nasıl test ettiğini biliyor.'))}</h1>
+<div class="big"><div><strong>${st.pre.score??0} → ${st.post.score??0}</strong>${L(B('pre-test → post-test (of '+T.length+')','ön test → son test ('+T.length+' üzerinden)'))}</div><div><strong>${pts()} / ${DEC.length*2}</strong>${L(B('decision score','karar puanı'))}</div><div><strong>${mins()}</strong>${L(B('minutes','dakika'))}</div></div>
+<h3>${L(B('Test results by learning outcome (before → after)','Öğrenme çıktısına göre test sonuçları (önce → sonra)'))}</h3><div class="los">${Object.keys(lo).sort().map(k=>`<div class="lo"><span>${L(LOT[k])}</span><i><b style="width:${Math.round(lo[k].post/lo[k].n*100)}%"></b></i><span>${lo[k].pre} → ${lo[k].post} / ${lo[k].n}</span></div>`).join('')}</div>
+<h3>${L(B('Your path and the expert path','Senin yolun ve uzman yolu'))}</h3><table class="stack"><thead><tr><th>#</th><th>${L(B('Goal','Hedef'))}</th><th>${L(B('You','Sen'))}</th><th>${L(B('Expert','Uzman'))}</th></tr></thead><tbody>${DEC.map((d,i)=>{const a=st.ans[d.id],bi=d.o.findIndex(x=>x.s===2);return`<tr><td>${i+1}</td><td>${GS(d.goal).pa} ${L(GS(d.goal).n)}</td><td class="c${sc(d)??0}">${a!=null?L(d.o[a].t):'–'}</td><td>${L(d.o[bi].t)}</td></tr>`}).join('')}</tbody></table>
+<h3 style="margin-top:30px">${L(B('For the pilot','Pilot için'))}</h3><p>${L(B('If you are in a pilot, copy this anonymous result and send it to the team.','Pilottaysan bu anonim sonucu kopyalayıp ekibe gönder.'))}</p><textarea id="exp" readonly aria-label="Result">${exportText()}</textarea>
+<button class="go" type="button" id="b-copy">${L(U.copy)}</button> <button class="go alt" type="button" id="b-again">${L(U.again)}</button><p class="small" id="cmsg" role="status"></p>`)}
+function exportText(){const it=b=>T.map((t,i)=>b.a?.[i]===t.a?1:0).join('');return`KAVAK-HEALTH v2\npre=${st.pre.score??'-'}/${T.length} items=${it(st.pre)}\npost=${st.post.score??'-'}/${T.length} items=${it(st.post)}\ndecisions=${DEC.map(d=>sc(d)??'-').join('')}\nminutes=${mins()}\nlang=${lang}`}
+/* ---------- Çizim ---------- */
+function drawSide(){document.documentElement.lang=lang;for(const l of['en','tr']){$('l-'+l).className=lang===l?'on':'';$('l-'+l).setAttribute('aria-pressed',lang===l)}
+ $('h-cf').textContent=L(U.cf);$('h-map').textContent=L(U.map);$('foot').textContent=L(U.foot);$('dx').textContent=L(U.close);if(!$('restart').dataset.c)$('restart').textContent=L(U.restart);
+ const cur=S.slice(st.i).find(x=>x.type==='dec');
+ $('seals').innerHTML=DEC.map((d,i)=>{const v=sc(d);return`<li class="${v!=null?'g'+v:d===cur?'now':''}" title="${L(GS(d.goal).n)}">${i+1}</li>`}).join('');
+ $('map').innerHTML=DEC.map(d=>{const v=sc(d);return`<li class="${v!=null?'g'+v:''}">${GS(d.goal).pa} ${L(GS(d.goal).n)}</li>`}).join('');
+ const ks=Object.keys(EV).filter(k=>st.seen.includes(k));
+ $('cf').innerHTML=ks.map(k=>`<button type="button" data-ev="${k}" title="${evName(k).replace(/"/g,'&quot;')}" aria-label="${L(EV[k].t).replace(/"/g,'&quot;')}">${k}</button>`).join('')||`<p class="small" style="grid-column:1/-1;margin:0">${L(U.cfempty)}</p>`}
+function label(root){root.querySelectorAll('table.stack').forEach(t=>{const h=[...t.rows[0].cells].map(c=>c.textContent);[...t.tBodies[0].rows].forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]))})}
+function openEv(k){$('dt').textContent=L(EV[k].t);$('dbody').innerHTML=L(EV[k].b);label($('dbody'));if(!$('dlg').open)$('dlg').showModal();$('dbody').scrollTop=0;if(!st.seen.includes(k)){st.seen.push(k);save();const y=scrollY;render();scrollTo(0,y)}}
+function render(){const s=S[st.i],t=s.type;if(t==='final'&&!st.end){st.end=Date.now();save()}
+ stage.innerHTML={intro:rIntro,primer:rPrimer,chap:rChap,learn:rLearn,scene:rScene,dec:rDec,pre:()=>rTest('pre'),post:()=>rTest('post'),end:rEnd,final:rFinal}[t](s);hit=false;label(stage);$('wrap').classList.toggle('wide',['intro','pre','post','final'].includes(t));drawSide();
+ const tf=$('tf');if(tf)tf.addEventListener('submit',e=>{e.preventDefault();const a=T.map((_,i)=>{const r=tf.querySelector(`input[name=q${i}]:checked`);return r?+r.value:null}),m=a.filter(x=>x===null).length;
+  if(m){$('tmsg').hidden=false;$('tmsg').textContent=`${L(U.fill)} (${m} ${L(U.left)}).`;return}
+  st[t]={a,done:true,score:a.filter((x,i)=>x===T[i].a).length};save();if(t==='pre')return next();render();top0()})}
+const top0=()=>{scrollTo(0,0);stage.focus({preventScroll:true})};
+const next=()=>{st.i=Math.min(st.i+1,S.length-1);pick=null;save();render();top0()};
+stage.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=S[st.i];
+ if(b.id==='b-next')return next();if(b.dataset.ev)return openEv(b.dataset.ev);
+ if(b.dataset.opt!=null){pick=+b.dataset.opt;stage.querySelectorAll('.opt').forEach(o=>o.setAttribute('aria-pressed',o===b));$('b-seal').disabled=false;return}
+ if(b.id==='b-seal'&&pick!=null){st.ans[s.id]=pick;pick=null;hit=true;save();render();$('fb').scrollIntoView({block:'nearest'});$('b-next').focus({preventScroll:true});return}
+ if(b.id==='b-copy'){const t=$('exp').value,f=()=>{$('exp').select();$('cmsg').textContent=L(U.sel)};if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>$('cmsg').textContent=L(U.copied),f);else f();return}
+ if(b.id==='b-again'){st=fresh();save();render();top0()}});
+$('cf').addEventListener('click',e=>{const b=e.target.closest('button');if(b)openEv(b.dataset.ev)});
+$('dx').addEventListener('click',()=>$('dlg').close());$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+for(const l of['en','tr'])$('l-'+l).addEventListener('click',()=>{const keep={};stage.querySelectorAll('#tf input:checked').forEach(x=>keep[x.name]=x.value);lang=l;try{localStorage.setItem('kavak-health-lang',l)}catch(e){}render();for(const n in keep){const x=stage.querySelector(`input[name=${n}][value="${keep[n]}"]`);if(x)x.checked=true}});
+$('restart').addEventListener('click',()=>{const b=$('restart');if(b.dataset.c){delete b.dataset.c;st=fresh();pick=null;save();render();top0()}else{b.dataset.c=1;b.textContent=L(U.restart2);setTimeout(()=>{delete b.dataset.c;b.textContent=L(U.restart)},4000)}});
+render();
+}
+</script>
+</body>
+</html>
