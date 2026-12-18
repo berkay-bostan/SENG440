@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kavak Health: Çift Randevu Dosyası</title>
+<meta name="claude:search" content="A bilingual (English and Turkish) branching case simulation for learning TMMi Level 2 test process improvement. The learner plays the new test process lead of a fictional clinic software company, examines evidence cards, seals decisions and gets explained feedback with TMMi v2.0 page references. Includes a pre-test, a post-test, a how-to-play guide and a results summary, styled like a case file on a dark green desk.">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
 <style>
@@ -26,6 +28,15 @@ button{font:inherit;cursor:pointer}
 .seals li{width:28px;height:28px;border-radius:50%;border:2px solid #6d8f84;color:#b9cfc7;display:grid;place-items:center;font-size:13px;font-weight:700}
 .seals li.now{border-color:var(--kraft);color:var(--kraft)}
 .seals li.g2{background:#3d9a68;border-color:#3d9a68;color:#fff}.seals li.g1{background:#e2a93b;border-color:#e2a93b;color:#241800}.seals li.g0{background:#cf4238;border-color:#cf4238;color:#fff}
+.helpb{background:transparent;color:#fff;border:1px solid #8fb0a5;border-radius:6px;padding:5px 12px;min-height:36px;font-weight:700}
+.helpb:hover{background:#1d5549}
+.how{counter-reset:h;list-style:none;padding:0;margin:6px 0 14px}
+.how li{counter-increment:h;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.how li::before{content:counter(h);width:28px;height:28px;border-radius:50%;background:var(--desk);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
+.how li>div>b:first-child{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin:6px 0 12px;font-size:15px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:14px;border-radius:50%;display:inline-block}
 .lang{display:flex;border:1px solid #8fb0a5;border-radius:6px;overflow:hidden}
 .lang button{background:transparent;color:#fff;border:0;padding:5px 12px;min-height:36px;font-weight:700}
 .lang button.on{background:#fff;color:var(--desk2)}
@@ -137,7 +148,7 @@ textarea{width:100%;min-height:150px;font:15px/1.5 ui-monospace,Menlo,monospace;
 </style>
 </head>
 <body>
-<header class="bar0"><b>Kavak Health</b><ol class="seals" id="seals"></ol><div class="lang" role="group" aria-label="Language"><button type="button" id="l-en">EN</button><button type="button" id="l-tr">TR</button></div></header>
+<header class="bar0"><b>Kavak Health</b><ol class="seals" id="seals"></ol><button type="button" class="helpb" id="help"></button><div class="lang" role="group" aria-label="Language"><button type="button" id="l-en">EN</button><button type="button" id="l-tr">TR</button></div></header>
 <div class="wrap" id="wrap">
 <main id="stage" tabindex="-1"></main>
 <aside class="side"><section><h3 id="h-cf"></h3><div class="cf" id="cf"></div></section><section><h3 id="h-map"></h3><ul class="gl" id="map"></ul></section><button id="restart" type="button"></button></aside>
@@ -630,6 +641,37 @@ Object.assign(U,{
  cf:B('Evidence','Kanıtlar'),cfempty:B('Evidence you examine is kept here.','İncelediğin kanıtlar burada durur.'),
  map:B('Goals under investigation','Soruşturulan hedefler')
 });
+/* ---------- Nasıl oynanır / How to play ---------- */
+U.help=B('How to play','Nasıl oynanır');
+U.helpIntro=B('How to play?','Nasıl oynanır?');
+const HOWTO=B(
+`<p>You are the new <b>test process lead</b> of Kavak Health. The case has <b>3 files (K1, K2, K3), 18 pieces of evidence and 9 decisions</b>. It takes about <b>30–45 minutes</b> and you can play it alone.</p>
+<ol class="how">
+<li><div><b>Start with the pre-test.</b>Answer 11 short questions. It is fine not to know the answers; your score is only for you. You must answer every question before you can submit.</div></li>
+<li><div><b>Read the rulebook.</b>Before each decision, a short lesson explains one TMMi goal and its practices, with the page number in TMMi v2.0. Click <i>"Got it, show me the case"</i> to go on.</div></li>
+<li><div><b>Listen and examine the evidence.</b>Team members tell you what happened. Click each evidence card (E1, E2…) to open it. Opened cards turn green and stay in the <i>Evidence</i> panel on the right, so you can open them again at any time.</div></li>
+<li><div><b>Make a decision.</b>The options stay locked until you have examined all the evidence for that decision. Choose an option, then click <i>"Seal the decision"</i>. <b>A sealed decision cannot be changed</b>, so think first.</div></li>
+<li><div><b>Read the feedback.</b>A stamp shows your result, then you see what happens next, the expert choice, a common misconception and the TMMi basis with the page number.
+<div class="legend"><span><i style="background:#3d9a68"></i>Expert choice · 2 points</span><span><i style="background:#e2a93b"></i>Partly right · 1 point</span><span><i style="background:#cf4238"></i>Not the best choice · 0 points</span></div></div></li>
+<li><div><b>Follow your progress.</b>The circles 1–9 at the top are your decisions; the current one is outlined. The <i>Goals under investigation</i> list on the right turns green, amber or red as you decide.</div></li>
+<li><div><b>Finish with the post-test.</b>The same questions come back in a different order. Then you see your pre-test and post-test scores, your results by learning outcome, and your path next to the expert path.</div></li>
+<li><div><b>Pilot participants.</b>At the end, click <i>"Copy result"</i> and send the anonymous result to the team. It contains no name.</div></li>
+</ol>
+<p class="small"><b>Good to know:</b> your progress is saved in this browser, so you can close the page and continue later. <i>Start over</i> (bottom right) erases everything; click it twice to confirm. Use <b>EN / TR</b> at the top to change the language at any time.</p>`,
+`<p>Kavak Health'in yeni <b>test süreci liderisin</b>. Dosyada <b>3 bölüm (K1, K2, K3), 18 kanıt ve 9 karar</b> var. Yaklaşık <b>30–45 dakika</b> sürer ve tek başına oynayabilirsin.</p>
+<ol class="how">
+<li><div><b>Ön testle başla.</b>11 kısa soruyu cevapla. Cevapları bilmemen sorun değil; puanını sadece sen görürsün. Gönderebilmek için bütün soruları cevaplaman gerekir.</div></li>
+<li><div><b>Kural kitabını oku.</b>Her karardan önce kısa bir ders, bir TMMi hedefini ve uygulamalarını TMMi v2.0'daki sayfa numarasıyla anlatır. Devam etmek için <i>"Anladım, vakayı göster"</i>e tıkla.</div></li>
+<li><div><b>Dinle ve kanıtları incele.</b>Ekip üyeleri sana ne olduğunu anlatır. Açmak için her kanıt kartına (E1, E2…) tıkla. Açtığın kartlar yeşile döner ve sağdaki <i>Kanıtlar</i> panelinde durur; istediğin zaman tekrar açabilirsin.</div></li>
+<li><div><b>Karar ver.</b>O karara ait bütün kanıtları incelemeden seçenekler kilitli kalır. Bir seçenek seç, sonra <i>"Kararı mühürle"</i>ye tıkla. <b>Mühürlenen karar değiştirilemez</b>, o yüzden önce düşün.</div></li>
+<li><div><b>Geri bildirimi oku.</b>Bir mühür sonucunu gösterir; ardından sonra ne olduğunu, uzman seçimini, yaygın bir yanılgıyı ve sayfa numarasıyla TMMi dayanağını görürsün.
+<div class="legend"><span><i style="background:#3d9a68"></i>Uzman seçimi · 2 puan</span><span><i style="background:#e2a93b"></i>Kısmen doğru · 1 puan</span><span><i style="background:#cf4238"></i>En iyi seçim değil · 0 puan</span></div></div></li>
+<li><div><b>İlerlemeni takip et.</b>Üstteki 1–9 arası daireler kararlarındır; sıradaki karar çerçeveli görünür. Sağdaki <i>Soruşturulan hedefler</i> listesi karar verdikçe yeşil, sarı ya da kırmızı olur.</div></li>
+<li><div><b>Son testle bitir.</b>Aynı sorular farklı bir sırayla gelir. Ardından ön test ve son test puanlarını, öğrenme çıktısına göre sonuçlarını ve senin yolunla uzman yolunu yan yana görürsün.</div></li>
+<li><div><b>Pilot katılımcıları.</b>Sonda <i>"Sonucu kopyala"</i>ya tıklayıp anonim sonucu ekibe gönderin. Sonuçta isim yer almaz.</div></li>
+</ol>
+<p class="small"><b>Bilmekte fayda var:</b> ilerlemen bu tarayıcıya kaydedilir; sayfayı kapatıp sonra kaldığın yerden devam edebilirsin. <i>Baştan başla</i> (sağ altta) her şeyi siler; onaylamak için iki kez tıkla. Dili istediğin zaman değiştirmek için üstteki <b>EN / TR</b> düğmesini kullan.</p>`);
+function openHelp(){$('dlg').dataset.h='1';$('dt').textContent=L(U.help);$('dbody').innerHTML=L(HOWTO);if(!$('dlg').open)$('dlg').showModal();$('dbody').scrollTop=0}
 /* ---------- Durum ---------- */
 const KEY='kavak-dosya-v1';
 const fresh=()=>({i:0,ans:{},pre:{},post:{},start:Date.now(),seen:[]});
@@ -663,7 +705,7 @@ function rIntro(){return sheet(L(B('Open case: KavakBook','Açık dosya: KavakBo
 <h1>${L(B('1,214 patients were double-booked. Nobody knows how testing missed it.','1.214 randevu çift kaydedildi. Testlerin bunu nasıl kaçırdığını kimse bilmiyor.'))}</h1>
 <p>${L(B('You are the new test process lead of Kavak Health. Question the team, examine the evidence and decide what went wrong. Your rulebook is TMMi Level 2.','Kavak Health\'in yeni test süreci liderisin. Ekibi dinle, kanıtları incele ve neyin yanlış gittiğine karar ver. Kural kitabın TMMi Seviye 2.'))}</p>
 <p>${L(B('<b>3 files, 18 pieces of evidence, 9 decisions.</b> After each decision you see why it was right or wrong. About 30–45 minutes.','<b>3 dosya, 18 kanıt, 9 karar.</b> Her karardan sonra neden doğru ya da yanlış olduğunu görürsün. Yaklaşık 30–45 dakika.'))}</p>
-${nextBtn(B('Start with the short pre-test','Kısa ön testle başla'))}</div>
+${nextBtn(B('Start with the short pre-test','Kısa ön testle başla'))} <button class="go alt" type="button" id="b-help">${L(U.helpIntro)}</button></div>
 <figure class="photo" style="margin-inline:auto"><svg viewBox="0 0 400 270" role="img" aria-label="${L(B('Two patients booked in the same 17:45 slot','17:45 saatine yazılmış iki hasta'))}"><rect width="400" height="270" fill="#e4ebe7"/><rect width="400" height="46" fill="#143c33"/><text x="20" y="30" fill="#fff" font-family="Archivo,Arial,sans-serif" font-size="18" font-weight="700">KavakBook</text>
 ${['17:15','17:30','17:45','18:00'].map((t,i)=>`<text x="20" y="${84+i*50}" font-family="Archivo,Arial,sans-serif" font-size="15" fill="#4d5e58">${t}</text><line x1="74" x2="384" y1="${104+i*50}" y2="${104+i*50}" stroke="#c9d4cd"/>`).join('')}
 <rect x="78" y="62" width="300" height="34" fill="#fff"/><text x="90" y="84" font-size="15" font-family="Archivo,Arial,sans-serif" fill="#13211d">M. Öz</text>
@@ -712,14 +754,14 @@ function rFinal(){const lo={};T.forEach((t,i)=>{const x=lo[t.lo]=lo[t.lo]||{n:0,
 function exportText(){const it=b=>T.map((t,i)=>b.a?.[i]===t.a?1:0).join('');return`KAVAK-HEALTH v2\npre=${st.pre.score??'-'}/${T.length} items=${it(st.pre)}\npost=${st.post.score??'-'}/${T.length} items=${it(st.post)}\ndecisions=${DEC.map(d=>sc(d)??'-').join('')}\nminutes=${mins()}\nlang=${lang}`}
 /* ---------- Çizim ---------- */
 function drawSide(){document.documentElement.lang=lang;for(const l of['en','tr']){$('l-'+l).className=lang===l?'on':'';$('l-'+l).setAttribute('aria-pressed',lang===l)}
- $('h-cf').textContent=L(U.cf);$('h-map').textContent=L(U.map);$('foot').textContent=L(U.foot);$('dx').textContent=L(U.close);if(!$('restart').dataset.c)$('restart').textContent=L(U.restart);
+ $('h-cf').textContent=L(U.cf);$('h-map').textContent=L(U.map);$('foot').textContent=L(U.foot);$('dx').textContent=L(U.close);$('help').textContent='? '+L(U.help);if(!$('restart').dataset.c)$('restart').textContent=L(U.restart);
  const cur=S.slice(st.i).find(x=>x.type==='dec');
  $('seals').innerHTML=DEC.map((d,i)=>{const v=sc(d);return`<li class="${v!=null?'g'+v:d===cur?'now':''}" title="${L(GS(d.goal).n)}">${i+1}</li>`}).join('');
  $('map').innerHTML=DEC.map(d=>{const v=sc(d);return`<li class="${v!=null?'g'+v:''}">${GS(d.goal).pa} ${L(GS(d.goal).n)}</li>`}).join('');
  const ks=Object.keys(EV).filter(k=>st.seen.includes(k));
  $('cf').innerHTML=ks.map(k=>`<button type="button" data-ev="${k}" title="${evName(k).replace(/"/g,'&quot;')}" aria-label="${L(EV[k].t).replace(/"/g,'&quot;')}">${k}</button>`).join('')||`<p class="small" style="grid-column:1/-1;margin:0">${L(U.cfempty)}</p>`}
 function label(root){root.querySelectorAll('table.stack').forEach(t=>{const h=[...t.rows[0].cells].map(c=>c.textContent);[...t.tBodies[0].rows].forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]))})}
-function openEv(k){$('dt').textContent=L(EV[k].t);$('dbody').innerHTML=L(EV[k].b);label($('dbody'));if(!$('dlg').open)$('dlg').showModal();$('dbody').scrollTop=0;if(!st.seen.includes(k)){st.seen.push(k);save();const y=scrollY;render();scrollTo(0,y)}}
+function openEv(k){$('dlg').dataset.h='';$('dt').textContent=L(EV[k].t);$('dbody').innerHTML=L(EV[k].b);label($('dbody'));if(!$('dlg').open)$('dlg').showModal();$('dbody').scrollTop=0;if(!st.seen.includes(k)){st.seen.push(k);save();const y=scrollY;render();scrollTo(0,y)}}
 function render(){const s=S[st.i],t=s.type;if(t==='final'&&!st.end){st.end=Date.now();save()}
  stage.innerHTML={intro:rIntro,primer:rPrimer,chap:rChap,learn:rLearn,scene:rScene,dec:rDec,pre:()=>rTest('pre'),post:()=>rTest('post'),end:rEnd,final:rFinal}[t](s);hit=false;label(stage);$('wrap').classList.toggle('wide',['intro','pre','post','final'].includes(t));drawSide();
  const tf=$('tf');if(tf)tf.addEventListener('submit',e=>{e.preventDefault();const a=T.map((_,i)=>{const r=tf.querySelector(`input[name=q${i}]:checked`);return r?+r.value:null}),m=a.filter(x=>x===null).length;
@@ -728,14 +770,15 @@ function render(){const s=S[st.i],t=s.type;if(t==='final'&&!st.end){st.end=Date.
 const top0=()=>{scrollTo(0,0);stage.focus({preventScroll:true})};
 const next=()=>{st.i=Math.min(st.i+1,S.length-1);pick=null;save();render();top0()};
 stage.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=S[st.i];
- if(b.id==='b-next')return next();if(b.dataset.ev)return openEv(b.dataset.ev);
+ if(b.id==='b-next')return next();if(b.id==='b-help')return openHelp();if(b.dataset.ev)return openEv(b.dataset.ev);
  if(b.dataset.opt!=null){pick=+b.dataset.opt;stage.querySelectorAll('.opt').forEach(o=>o.setAttribute('aria-pressed',o===b));$('b-seal').disabled=false;return}
  if(b.id==='b-seal'&&pick!=null){st.ans[s.id]=pick;pick=null;hit=true;save();render();$('fb').scrollIntoView({block:'nearest'});$('b-next').focus({preventScroll:true});return}
  if(b.id==='b-copy'){const t=$('exp').value,f=()=>{$('exp').select();$('cmsg').textContent=L(U.sel)};if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>$('cmsg').textContent=L(U.copied),f);else f();return}
  if(b.id==='b-again'){st=fresh();save();render();top0()}});
 $('cf').addEventListener('click',e=>{const b=e.target.closest('button');if(b)openEv(b.dataset.ev)});
+$('help').addEventListener('click',openHelp);
 $('dx').addEventListener('click',()=>$('dlg').close());$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
-for(const l of['en','tr'])$('l-'+l).addEventListener('click',()=>{const keep={};stage.querySelectorAll('#tf input:checked').forEach(x=>keep[x.name]=x.value);lang=l;try{localStorage.setItem('kavak-health-lang',l)}catch(e){}render();for(const n in keep){const x=stage.querySelector(`input[name=${n}][value="${keep[n]}"]`);if(x)x.checked=true}});
+for(const l of['en','tr'])$('l-'+l).addEventListener('click',()=>{const keep={};stage.querySelectorAll('#tf input:checked').forEach(x=>keep[x.name]=x.value);lang=l;try{localStorage.setItem('kavak-health-lang',l)}catch(e){}const helpOpen=$('dlg').open&&$('dlg').dataset.h==='1';render();if(helpOpen)openHelp();for(const n in keep){const x=stage.querySelector(`input[name=${n}][value="${keep[n]}"]`);if(x)x.checked=true}});
 $('restart').addEventListener('click',()=>{const b=$('restart');if(b.dataset.c){delete b.dataset.c;st=fresh();pick=null;save();render();top0()}else{b.dataset.c=1;b.textContent=L(U.restart2);setTimeout(()=>{delete b.dataset.c;b.textContent=L(U.restart)},4000)}});
 render();
 }
